@@ -1,0 +1,3552 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HAFTALIK ÇALIŞMA PROGRAMI</title>
+  <style>
+    :root {
+      --bg-canvas: #0f172a;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-deep: #1e40af;
+      --border: #e2e8f0;
+      --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+      --shadow-cell: 0 1px 3px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      --shadow-modal: 0 24px 48px -12px rgba(15, 23, 42, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, select {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: #e2e8f0;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Roboto", "Segoe UI", sans-serif;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100dvh;
+      padding: 6px 6px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-x: hidden;
+      overflow-y: visible;
+      background: linear-gradient(180deg, #cbd5e1 0%, #e2e8f0 30%, #f1f5f9 100%);
+    }
+
+    /* Üst Kurumsal Başlık Kartı */
+    .topbar {
+      flex: 0 0 auto;
+      background: linear-gradient(135deg, #090d16 0%, #172554 55%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .topbar-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .week-chip {
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.45) 0%, rgba(29, 78, 216, 0.7) 100%);
+      color: #eff6ff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(147, 197, 253, 0.55);
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .app-title {
+      font-size: 14.5px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-sub {
+      font-size: 9.5px;
+      color: rgba(226, 232, 240, 0.92);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-btns {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Başlık Altı Aksiyon Barı */
+    .header-action-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.96fr) minmax(0, 1.34fr) minmax(0, 0.74fr);
+      gap: 3px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      width: 100%;
+    }
+
+    .header-action-strip .m-btn {
+      padding: 5px 4px;
+      font-size: 8.6px;
+      gap: 2px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-radius: 9px;
+    }
+
+    /* Modern Buton Sistemi */
+    .m-btn {
+      position: relative;
+      border: none;
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.1px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .m-btn:active {
+      transform: scale(0.95) translateY(1px);
+      filter: brightness(0.95);
+    }
+
+    .m-btn-glass {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    .m-btn-emerald {
+      background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+      color: #ffffff;
+      border: 1px solid rgba(167, 243, 208, 0.5);
+      box-shadow: 0 3px 10px rgba(4, 120, 87, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .m-btn-white {
+      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+      color: #1e3a8a;
+      border: 1px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.25);
+    }
+
+    .m-btn-primary {
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .m-btn-amber {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      box-shadow: 0 4px 10px rgba(180, 83, 9, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .m-btn-danger {
+      background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 12px rgba(225, 29, 72, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .m-btn-soft {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* Ana Tablo Konteyneri */
+    .board-card {
+      flex: 1 0 auto;
+      min-height: 0;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 5px 5px 8px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      overflow-y: visible;
+      touch-action: pan-y pinch-zoom;
+    }
+
+    table.grid {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 2.5px;
+      flex: 1 1 auto;
+    }
+
+    col.c-person { width: 15.6%; }
+    col.c-day    { width: 8.8%; }
+    col.c-net    { width: 14.0%; }
+    col.c-hplus  { width: 8.8%; }
+
+    thead th {
+      border-radius: 8px;
+      padding: 4px 1px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    th.th-p {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      color: #f8fafc;
+      font-size: 7.8px;
+      letter-spacing: 0.2px;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.18);
+    }
+
+    th.th-d {
+      background: linear-gradient(180deg, #2563eb 0%, #1e40af 100%);
+      color: #ffffff;
+      font-size: 7.7px;
+      letter-spacing: -0.1px;
+      box-shadow: 0 2px 5px rgba(37, 99, 235, 0.22);
+    }
+
+    th.th-x {
+      background: linear-gradient(180deg, #4f46e5 0%, #3730a3 100%);
+      color: #ffffff;
+      font-size: 7.5px;
+      box-shadow: 0 2px 5px rgba(79, 70, 229, 0.22);
+    }
+
+    th.th-n {
+      background: linear-gradient(180deg, #0d9488 0%, #115e59 100%);
+      color: #ffffff;
+      font-size: 6.8px;
+      letter-spacing: -0.2px;
+      box-shadow: 0 2px 5px rgba(13, 148, 136, 0.22);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    th.th-hp {
+      background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
+      color: #ffffff;
+      font-size: 6.8px;
+      letter-spacing: -0.2px;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    td.hp-box {
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      text-align: center;
+      vertical-align: middle;
+      padding: 1px;
+      box-shadow: var(--shadow-cell);
+    }
+
+    td.hp-box.hp-plus {
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      border-color: #93c5fd;
+    }
+
+    td.hp-box.hp-minus {
+      background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
+      border-color: #fda4af;
+    }
+
+    td.hp-box.hp-zero {
+      background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+      border-color: #6ee7b7;
+    }
+
+    .hp-val {
+      font-size: 8.4px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .hp-plus .hp-val { color: #1d4ed8; }
+    .hp-minus .hp-val { color: #be123c; }
+    .hp-zero .hp-val { color: #047857; }
+
+    .hp-dash {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+
+    td.x-box {
+      border-radius: 10px;
+      border: 1px solid #c7d2fe;
+      background: linear-gradient(180deg, #eef2ff 0%, #e0e7ff 100%);
+      text-align: center;
+      vertical-align: middle;
+      padding: 2px 1px;
+      box-shadow: var(--shadow-cell);
+    }
+
+    .x-val {
+      font-size: 8.2px;
+      font-weight: 900;
+      color: #3730a3;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .x-sub {
+      font-size: 6.2px;
+      font-weight: 800;
+      color: #4338ca;
+      line-height: 1.05;
+      margin-top: 1px;
+    }
+
+    tr.dates-row td {
+      background: #f1f5f9;
+      border-radius: 6px;
+      padding: 2px 1px;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #1e293b;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+    }
+
+    tr.dates-row td.d-lbl {
+      font-size: 6.8px;
+      color: var(--muted);
+      text-align: left;
+      padding-left: 5px;
+      letter-spacing: 0.3px;
+    }
+
+    tr.person-row td {
+      height: 44px;
+    }
+
+    /* Personel Kartı Hücresi */
+    td.p-box {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid #cbd5e1;
+      border-left: 3px solid #2563eb;
+      border-radius: 8px;
+      padding: 2px 4px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow-cell);
+      transition: transform 0.1s ease;
+    }
+
+    td.p-box:active {
+      transform: scale(0.97);
+    }
+
+    td.p-box.extra-p {
+      background: linear-gradient(180deg, #faf5ff 0%, #f3e8ff 100%);
+      border-color: #d8b4fe;
+      border-left: 3px solid #9333ea;
+    }
+
+    .p-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      margin-bottom: 1.5px;
+    }
+
+    .p-role {
+      font-size: 6.5px;
+      font-weight: 800;
+      background: #e0e7ff;
+      color: #1e40af;
+      padding: 1px 3.5px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .p-extra-tag {
+      font-size: 6.2px;
+      font-weight: 800;
+      background: #e9d5ff;
+      color: #6b21a8;
+      padding: 1px 3.5px;
+      border-radius: 4px;
+    }
+
+    .p-target {
+      font-size: 6.5px;
+      font-weight: 800;
+      color: #64748b;
+    }
+
+    .p-name {
+      font-size: 9.2px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.15;
+    }
+
+    /* Estetik Profesyonel Vardiya Hücreleri */
+    td.s-box {
+      position: relative;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      text-align: center;
+      vertical-align: middle;
+      cursor: pointer;
+      padding: 1px;
+      box-shadow: var(--shadow-cell);
+      transition: transform 0.1s ease, box-shadow 0.12s ease;
+      overflow: hidden;
+    }
+
+    td.s-box:active {
+      transform: scale(0.93);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.35);
+    }
+
+    td.s-box.shift-green {
+      background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+      border-color: #6ee7b7;
+      border-top: 2.5px solid #10b981;
+    }
+    td.s-box.shift-green .s-t1 { color: #064e3b; }
+    td.s-box.shift-green .s-t2 { color: #047857; }
+    td.s-box.shift-green .s-net-pill { background: rgba(6, 95, 70, 0.12); color: #064e3b; }
+
+    td.s-box.shift-blue {
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      border-color: #93c5fd;
+      border-top: 2.5px solid #2563eb;
+    }
+    td.s-box.shift-blue .s-t1 { color: #172554; }
+    td.s-box.shift-blue .s-t2 { color: #1d4ed8; }
+    td.s-box.shift-blue .s-net-pill { background: rgba(30, 58, 138, 0.12); color: #1e3a8a; }
+
+    td.s-box.shift-yellow {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      border-color: #fcd34d;
+      border-top: 2.5px solid #f59e0b;
+    }
+    td.s-box.shift-yellow .s-t1 { color: #451a03; }
+    td.s-box.shift-yellow .s-t2 { color: #92400e; }
+    td.s-box.shift-yellow .s-net-pill { background: rgba(120, 53, 15, 0.12); color: #78350f; }
+
+    td.s-box.shift-orange {
+      background: linear-gradient(180deg, #faf5ff 0%, #e9d5ff 100%);
+      border-color: #c084fc;
+      border-top: 2.5px solid #7e22ce;
+    }
+    td.s-box.shift-orange .s-t1 { color: #2e1065; }
+    td.s-box.shift-orange .s-t2 { color: #6b21a8; }
+    td.s-box.shift-orange .s-net-pill { background: rgba(88, 28, 135, 0.15); color: #3b0764; }
+
+    td.s-box.shift-neutral {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      border-color: #cbd5e1;
+      border-top: 2.5px solid #64748b;
+    }
+    td.s-box.shift-neutral .s-t1 { color: #0f172a; }
+    td.s-box.shift-neutral .s-t2 { color: #334155; }
+    td.s-box.shift-neutral .s-net-pill { background: rgba(15, 23, 42, 0.10); color: #1e293b; }
+
+    td.s-box.is-off {
+      background: linear-gradient(180deg, #fdf2f8 0%, #fce7f3 100%);
+      border-color: #f9a8d4;
+      border-top: 2.5px solid #ec4899;
+    }
+    td.s-box.is-off .s-off-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: #fbcfe8;
+      color: #831843;
+      font-size: 10px;
+      font-weight: 900;
+      border: 1px solid #f472b6;
+    }
+
+    td.s-box.is-empty {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1.5px solid #94a3b8;
+      box-shadow: 0 3px 6px rgba(15, 23, 42, 0.14), inset 0 1px 0 #ffffff, inset 0 -1px 2px rgba(148, 163, 184, 0.35);
+    }
+
+    td.s-box.is-empty .s-dash {
+      color: #64748b;
+      font-weight: 900;
+    }
+
+    .s-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5px;
+      line-height: 1.05;
+    }
+
+    .s-t1 {
+      font-size: 7.7px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.35px;
+    }
+
+    .s-t2 {
+      font-size: 7.4px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.35px;
+    }
+
+    .s-net-pill {
+      font-size: 6px;
+      font-weight: 900;
+      padding: 0.5px 3.5px;
+      border-radius: 4px;
+      margin-top: 0.5px;
+      letter-spacing: -0.1px;
+    }
+
+    .s-split {
+      font-size: 5.8px;
+      font-weight: 900;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0.5px 3px;
+      border-radius: 3px;
+    }
+
+    .s-dash {
+      font-size: 9px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    /* Haftalık Net Özeti Hücresi */
+    td.n-box {
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      text-align: center;
+      vertical-align: middle;
+      cursor: pointer;
+      padding: 2px 1px;
+      box-shadow: var(--shadow-cell);
+    }
+
+    td.n-box:active {
+      transform: scale(0.95);
+    }
+
+    .n-main {
+      font-size: 8.8px;
+      font-weight: 900;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .n-main.ok   { color: #047857; }
+    .n-main.warn { color: #b45309; }
+    .n-main.bad  { color: #be123c; }
+
+    .n-sub {
+      font-size: 6.7px;
+      font-weight: 800;
+      color: #475569;
+      line-height: 1.08;
+      margin-top: 1px;
+    }
+
+    .n-extra {
+      font-size: 5.9px;
+      font-weight: 800;
+      color: #6b21a8;
+      background: #f3e8ff;
+      border: 1px solid #e9d5ff;
+      border-radius: 5px;
+      padding: 1.5px 2px;
+      line-height: 1.08;
+      display: inline-block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+
+    tr.stat-row {
+      height: 32px;
+    }
+
+    tr.stat-row td {
+      border-radius: 6px;
+      font-size: 6.8px;
+      font-weight: 800;
+      text-align: center;
+      vertical-align: middle;
+      padding: 0 1px;
+      line-height: 1;
+    }
+
+    tr.stat-row td.stat-lbl {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #1e293b;
+      text-align: left;
+      padding-left: 3px;
+      font-size: 6.2px;
+      letter-spacing: -0.2px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    td.stat-cell {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #64748b;
+      font-weight: 800;
+    }
+
+    td.stat-cell.active-stat {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #1e293b;
+    }
+
+    .stat-val-open { color: #047857; font-weight: 900; font-size: 7.2px; }
+    .stat-val-close { color: #be123c; font-weight: 900; font-size: 7.2px; }
+    .stat-val-12 { color: #1d4ed8; font-weight: 900; font-size: 7.2px; }
+    .stat-val-14 { color: #7e22ce; font-weight: 900; font-size: 7.2px; }
+
+    td.stat-cnt {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: transparent;
+      pointer-events: none;
+    }
+
+    /* Sevkiyat Alt Satırı */
+    tr.m-row {
+      height: 35px;
+    }
+
+    tr.m-row td {
+      border-radius: 7px;
+      font-size: 7.5px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    tr.m-row td.m-lbl {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #1e293b;
+      text-align: left;
+      padding-left: 3px;
+      font-size: 6.5px;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    td.chk-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    td.chk-box.on-ship {
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    td.chk-box.on-clean {
+      background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+      border-color: #6ee7b7;
+      color: #047857;
+    }
+
+    td.m-cnt {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      font-size: 7.3px;
+    }
+
+    /* Alt Açılır Paneller (Bottom Sheets) */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 8px;
+    }
+
+    #deleteWeekConfirmSheet {
+      z-index: 220;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .clock-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 14px;
+    }
+
+    #analogClockModal {
+      z-index: 250;
+    }
+
+    .clock-backdrop.open {
+      display: flex;
+    }
+
+    .clock-modal {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border-radius: 24px;
+      padding: 15px;
+      box-shadow: var(--shadow-modal);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+      animation: sheetUp 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .clock-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .clock-slot-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .clock-readout {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 14px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+    }
+
+    .clock-tab {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 20px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+
+    .clock-tab.active {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45);
+    }
+
+    .clock-colon {
+      font-size: 20px;
+      font-weight: 900;
+      color: #e2e8f0;
+    }
+
+    .analog-dial {
+      position: relative;
+      width: 236px;
+      height: 236px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f1f5f9 82%, #e2e8f0 100%);
+      box-shadow: inset 0 2px 8px rgba(15, 23, 42, 0.08), 0 8px 20px rgba(15, 23, 42, 0.12);
+      border: 2px solid #cbd5e1;
+      touch-action: none;
+    }
+
+    .clock-hand {
+      position: absolute;
+      left: 50%;
+      bottom: 50%;
+      width: 3px;
+      height: 76px;
+      margin-left: -1.5px;
+      background: #2563eb;
+      transform-origin: 50% 100%;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 2;
+      transition: transform 0.12s ease-out;
+    }
+
+    .clock-hand::after {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #2563eb;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+    }
+
+    .clock-center-dot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      margin-left: -5px;
+      margin-top: -5px;
+      border-radius: 50%;
+      background: #0f172a;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .dial-num {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      margin-left: -17px;
+      margin-top: -17px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      transition: background 0.12s ease, color 0.12s ease, transform 0.1s ease;
+    }
+
+    .dial-num:active {
+      transform: scale(0.92);
+    }
+
+    .dial-num.selected {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+    }
+
+    .clock-footer {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .clock-footer .m-btn {
+      flex: 1;
+      padding: 9px 10px;
+      font-size: 11px;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92dvh;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border-radius: 24px 24px 16px 16px;
+      padding: 12px 14px 15px;
+      overflow-y: auto;
+      box-shadow: var(--shadow-modal);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: sheetUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes sheetUp {
+      0% { transform: translateY(28px) scale(0.985); opacity: 0.35; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .sheet-grabber {
+      width: 40px;
+      height: 4px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      margin: -2px auto 2px;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .sheet-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .sheet-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .sec-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Madde 1: Ayrı Gruplandırılmış Hazır Vardiya Kutucukları */
+    .ready-group-box {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 8px 9px;
+      box-shadow: 0 2px 7px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ready-group-box.grp-morning {
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+      border-color: #86efac;
+    }
+
+    .ready-group-box.grp-afternoon {
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+      border-color: #fcd34d;
+    }
+
+    .ready-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .preset-mini-btn {
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      background: rgba(255, 255, 255, 0.9);
+      color: #0f172a;
+      border-radius: 7px;
+      padding: 2.5px 6px;
+      font-size: 8.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .preset-mini-btn:active {
+      transform: scale(0.93);
+    }
+
+    .preset-mini-btn.is-del-active {
+      background: #be123c;
+      color: #ffffff;
+      border-color: #9f1239;
+    }
+
+    .v-chip-wrap {
+      position: relative;
+      display: flex;
+    }
+
+    .v-chip-wrap .v-chip {
+      width: 100%;
+    }
+
+    .v-chip.del-mode {
+      border-color: #f43f5e;
+      background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
+    }
+
+    .v-chip-del-x {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #e11d48;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(225, 29, 72, 0.4);
+      pointer-events: none;
+    }
+
+    .ready-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+    }
+
+    .grp-morning .ready-group-head { color: #065f46; }
+    .grp-afternoon .ready-group-head { color: #92400e; }
+
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .v-chip {
+      border: 1px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      color: var(--ink);
+      border-radius: 11px;
+      padding: 6px 4px;
+      font-size: 9.8px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
+      transition: transform 0.1s ease;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .v-chip small {
+      display: block;
+      font-size: 8px;
+      font-weight: 700;
+      color: #2563eb;
+    }
+
+    .v-chip:active {
+      transform: scale(0.95);
+    }
+
+    .v-chip.chip-off {
+      background: linear-gradient(180deg, #fdf2f8 0%, #fbcfe8 100%);
+      color: #831843;
+      border-color: #f472b6;
+    }
+
+    .v-chip.chip-clear {
+      background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
+      color: #be123c;
+      border-color: #fda4af;
+    }
+
+    .slot-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 9px 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slot-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .time-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .time-box:active {
+      transform: scale(0.96);
+    }
+
+    .time-box-lbl {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .time-val-display {
+      width: 100%;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      padding: 2px 0;
+    }
+
+    .time-tap-hint {
+      font-size: 8px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .dash-sep {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--muted);
+    }
+
+    .live-preview-bar {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-input {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #1e293b;
+      cursor: pointer;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #2563eb;
+    }
+
+    .sheet-foot {
+      display: flex;
+      gap: 7px;
+      justify-content: flex-end;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .sheet-foot .m-btn {
+      padding: 9px 14px;
+      font-size: 11.5px;
+      border-radius: 12px;
+    }
+
+    /* Geçmiş Haftalar Listesi */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 56dvh;
+      overflow-y: auto;
+    }
+
+    .hist-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 13px;
+      padding: 9px 11px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .hist-item.is-active {
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      border-color: #2563eb;
+    }
+
+    .hist-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .hist-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hist-badge {
+      font-size: 8.5px;
+      font-weight: 800;
+      background: #2563eb;
+      color: #ffffff;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .hist-dates {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .hist-btns {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Aylık Toplam Çalışma Saatleri Paneli */
+    .month-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .month-tab {
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 11px;
+      padding: 7px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .month-tab.active {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+      border-color: #047857;
+      box-shadow: 0 3px 10px rgba(4, 120, 87, 0.25);
+    }
+
+    .month-note-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .b-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 3px;
+      font-size: 11px;
+    }
+
+    .b-table th {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+      padding: 4px;
+      text-align: center;
+    }
+
+    .b-table td {
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 6px 4px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .b-table td:first-child {
+      border-left: 1px solid #e2e8f0;
+      border-radius: 8px 0 0 8px;
+      font-weight: 800;
+    }
+
+    .b-table td:last-child {
+      border-right: 1px solid #e2e8f0;
+      border-radius: 0 8px 8px 0;
+    }
+
+
+
+    .move-order-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* Açılış, Kapanış ve Buton Geçiş Animasyonları */
+    @keyframes appBootIn {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes boardSwitchIn {
+      0% {
+        opacity: 0.25;
+        transform: translateY(7px) scale(0.992);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes backdropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes backdropFadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    @keyframes sheetDownOut {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(28px) scale(0.98);
+        opacity: 0;
+      }
+    }
+
+    @keyframes clockPopIn {
+      0% {
+        transform: scale(0.86) translateY(10px);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes clockPopOut {
+      0% {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(0.88) translateY(10px);
+        opacity: 0;
+      }
+    }
+
+    @keyframes activePillPulse {
+      0% { transform: scale(0.94); }
+      60% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    .app {
+      animation: appBootIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .board-card.is-switching {
+      animation: boardSwitchIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .m-btn {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, filter 0.16s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .m-btn:hover {
+      filter: brightness(1.03);
+    }
+
+    .m-btn:active {
+      transform: scale(0.93) translateY(1px);
+      filter: brightness(0.94);
+    }
+
+    .month-tab, .v-chip, .dial-num, .clock-tab, .sheet-close {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .month-tab.active, .v-chip.is-selected {
+      animation: activePillPulse 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sheet-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+      animation: backdropFadeIn 0.2s ease forwards;
+    }
+
+    .sheet-backdrop.closing {
+      display: flex;
+      opacity: 0;
+      pointer-events: none;
+      animation: backdropFadeOut 0.18s ease forwards;
+    }
+
+    .sheet-backdrop.open .sheet {
+      animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .sheet-backdrop.closing .sheet {
+      animation: sheetDownOut 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+
+    .clock-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .clock-backdrop.open {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+      animation: backdropFadeIn 0.2s ease forwards;
+    }
+
+    .clock-backdrop.closing {
+      display: flex;
+      opacity: 0;
+      pointer-events: none;
+      animation: backdropFadeOut 0.18s ease forwards;
+    }
+
+    .clock-backdrop.open .clock-modal {
+      animation: clockPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .clock-backdrop.closing .clock-modal {
+      animation: clockPopOut 0.17s cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .toast {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94);
+      color: #ffffff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      box-shadow: var(--shadow-modal);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-main">
+        <div class="brand">
+          <div class="brand-top">
+            <span class="week-chip" id="weekChip">1. HAFTA</span>
+            <span class="app-title" id="appTitle">HAFTALIK ÇALIŞMA PROGRAMI</span>
+          </div>
+          <div class="app-sub" id="appSub">30.11.2026 - 06.12.2026 • Sorumlu: H. Gökmen</div>
+        </div>
+        <div class="top-btns">
+          <button class="m-btn m-btn-glass" onclick="openMetaSheet()">⚙ Tarih</button>
+          <button class="m-btn m-btn-white" onclick="openAddPersonSheet()">+ Kişi</button>
+        </div>
+      </div>
+
+      <!-- Başlığın hemen altındaki buton barı (Aylık, +7 Gün, Geçmiş Haftalar, Sıfırla) -->
+      <div class="header-action-strip">
+        <button class="m-btn m-btn-emerald" onclick="openMonthlySheet()">📊 Aylık Toplam Saat</button>
+        <button class="m-btn m-btn-amber" onclick="nextWeek()">📅 Yeni Hafta</button>
+        <button class="m-btn m-btn-glass" onclick="openHistorySheet()">🗂 Geçmiş Haftalar</button>
+        <button class="m-btn m-btn-glass" onclick="confirmClearHours()">↺ Sıfırla</button>
+      </div>
+    </header>
+
+    <div class="board-card">
+      <table class="grid">
+        <colgroup>
+          <col class="c-person" />
+          <col class="c-day" />
+          <col class="c-day" />
+          <col class="c-day" />
+          <col class="c-day" />
+          <col class="c-day" />
+          <col class="c-day" />
+          <col class="c-day" />
+          <col class="c-net" />
+          <col class="c-hplus" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="th-p">GÖREV<br/>PERSONEL</th>
+            <th class="th-d">P.TESİ</th>
+            <th class="th-d">SALI</th>
+            <th class="th-d">ÇARŞ.</th>
+            <th class="th-d">PERŞ.</th>
+            <th class="th-d">CUMA</th>
+            <th class="th-d">C.TESİ</th>
+            <th class="th-d">PAZAR</th>
+            <th class="th-n">HAFTALIK<br/>NET</th>
+            <th class="th-hp">KALAN<br/>+-</th>
+          </tr>
+          <tr class="dates-row" id="datesRow"></tr>
+        </thead>
+        <tbody id="gridBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Vardiya Düzenleyici -->
+  <div class="sheet-backdrop" id="shiftSheet">
+    <div class="sheet">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-head">
+        <div class="sheet-title" id="shiftSheetTitle">Vardiya Düzenle</div>
+        <button class="sheet-close" onclick="closeSheet('shiftSheet')">✕</button>
+      </div>
+
+      <!-- Madde 1: Sabah ve Öğlen/Kapanış hazır vardiya kutucukları (Ekle / Sil destekli) -->
+      <div class="ready-group-box grp-morning">
+        <div class="ready-group-head">
+          <span>🌅 SABAH GİRİŞLERİ <span id="morningCountTag" style="font-weight:700;opacity:0.8;">(8)</span></span>
+          <div class="ready-head-actions">
+            <button type="button" class="preset-mini-btn" onclick="openPresetModal('morning')">+ Ekle</button>
+            <button type="button" class="preset-mini-btn" id="btnDelMorning" onclick="togglePresetDelMode('morning')">🗑 Sil</button>
+          </div>
+        </div>
+        <div class="chip-grid" id="morningShiftChips"></div>
+      </div>
+
+      <div class="ready-group-box grp-afternoon">
+        <div class="ready-group-head">
+          <span>🌆 ÖĞLEN / KAPANIŞ <span id="afternoonCountTag" style="font-weight:700;opacity:0.8;">(3)</span></span>
+          <div class="ready-head-actions">
+            <button type="button" class="preset-mini-btn" onclick="openPresetModal('afternoon')">+ Ekle</button>
+            <button type="button" class="preset-mini-btn" id="btnDelAfternoon" onclick="togglePresetDelMode('afternoon')">🗑 Sil</button>
+          </div>
+        </div>
+        <div class="chip-grid" id="afternoonShiftChips"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <button type="button" class="v-chip chip-off" style="padding:7px;" onclick="quickSet('B')">B (İzin)<small style="color:#831843;">Haftalık Tatil</small></button>
+        <button type="button" class="v-chip chip-clear" style="padding:7px;" onclick="quickSet('')">Hücreyi Boşalt (-)<small style="color:#be123c;">Temizle</small></button>
+      </div>
+
+      <div class="slot-card">
+        <div class="sec-label">
+          <span>1. Vardiya Saati</span>
+          <span style="font-size:9px;color:#2563eb;">Kutuya dokun → Analog saat açılır</span>
+        </div>
+        <div class="slot-row">
+          <div class="time-box" id="box_s1Start" onclick="openAnalogClock('s1Start', '1. Başlangıç')">
+            <span class="time-box-lbl">Başlangıç</span>
+            <span class="time-val-display" id="val_s1Start">08:45</span>
+            <span class="time-tap-hint">Saat Seç</span>
+          </div>
+
+          <span class="dash-sep">→</span>
+
+          <div class="time-box" id="box_s1End" onclick="openAnalogClock('s1End', '1. Bitiş')">
+            <span class="time-box-lbl">Bitiş</span>
+            <span class="time-val-display" id="val_s1End">16:45</span>
+            <span class="time-tap-hint">Saat Seç</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slot-card">
+        <div class="sec-label">
+          <span>2. Kırık Vardiya (İsteğe Bağlı)</span>
+          <button type="button" class="m-btn m-btn-soft" style="padding:3px 8px;font-size:9px;" id="toggleSplitBtn" onclick="toggleSplitSlot()">+ Kırık Ekle</button>
+        </div>
+        <div id="splitFieldsWrap" style="display:none;">
+          <div class="slot-row">
+            <div class="time-box" id="box_s2Start" onclick="openAnalogClock('s2Start', '2. Başlangıç')">
+              <span class="time-box-lbl">Başlangıç</span>
+              <span class="time-val-display" id="val_s2Start">17:15</span>
+              <span class="time-tap-hint">Saat Seç</span>
+            </div>
+
+            <span class="dash-sep">→</span>
+
+            <div class="time-box" id="box_s2End" onclick="openAnalogClock('s2End', '2. Bitiş')">
+              <span class="time-box-lbl">Bitiş</span>
+              <span class="time-val-display" id="val_s2End">21:15</span>
+              <span class="time-tap-hint">Saat Seç</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="live-preview-bar" id="livePreviewBar">
+        <span>Hesaplanan:</span>
+        <span id="livePreviewText">Brüt 8s • Mola -1s • Net 7s</span>
+      </div>
+
+      <div class="sheet-foot">
+        <button class="m-btn m-btn-soft" onclick="closeSheet('shiftSheet')">İptal</button>
+        <button class="m-btn m-btn-primary" onclick="saveShiftSheet()">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analog Saat Seçici Modal -->
+  <div class="clock-backdrop" id="analogClockModal">
+    <div class="clock-modal">
+      <div class="clock-header">
+        <span class="clock-slot-title" id="clockSlotTitle">Saat Seç</span>
+        <button class="sheet-close" onclick="closeAnalogClock()">✕</button>
+      </div>
+
+      <div class="clock-readout">
+        <button type="button" class="clock-tab active" id="tabHour" onclick="switchClockMode('hour')">08</button>
+        <span class="clock-colon">:</span>
+        <button type="button" class="clock-tab" id="tabMinute" onclick="switchClockMode('minute')">45</button>
+      </div>
+
+      <div class="analog-dial" id="analogDial">
+        <div class="clock-hand" id="clockHand"></div>
+        <div class="clock-center-dot"></div>
+        <div id="dialNumbers"></div>
+      </div>
+
+      <div class="clock-footer">
+        <button type="button" class="m-btn m-btn-soft" onclick="closeAnalogClock()">Vazgeç</button>
+        <button type="button" class="m-btn m-btn-primary" id="clockActionBtn" onclick="confirmClockStep()">Dakikayı Seç</button>
+      </div>
+    </div>
+  </div>
+  <!-- Hazır Vardiya Ekleme Modalı -->
+  <div class="clock-backdrop" id="presetAddModal">
+    <div class="clock-modal" style="max-width:340px;">
+      <div class="clock-header">
+        <span class="clock-slot-title" id="presetModalTitle">Hazır Vardiya Ekle</span>
+        <button class="sheet-close" onclick="closePresetModal()">✕</button>
+      </div>
+
+      <div class="slot-row" style="width:100%;">
+        <div class="time-box" onclick="openAnalogClock('presetStart', 'Hazır Başlangıç')">
+          <span class="time-box-lbl">Başlangıç</span>
+          <span class="time-val-display" id="val_presetStart">08:45</span>
+          <span class="time-tap-hint">Saat Seç</span>
+        </div>
+
+        <span class="dash-sep">→</span>
+
+        <div class="time-box" onclick="openAnalogClock('presetEnd', 'Hazır Bitiş')">
+          <span class="time-box-lbl">Bitiş</span>
+          <span class="time-val-display" id="val_presetEnd">17:15</span>
+          <span class="time-tap-hint">Saat Seç</span>
+        </div>
+      </div>
+
+      <div class="live-preview-bar" style="width:100%;">
+        <span>Hesaplanan:</span>
+        <span id="presetPreviewText">Brüt 8.5s • Mola -1s • Net 7.5s</span>
+      </div>
+
+      <div class="clock-footer">
+        <button type="button" class="m-btn m-btn-soft" onclick="closePresetModal()">İptal</button>
+        <button type="button" class="m-btn m-btn-primary" onclick="saveNewPreset()">Listeye Ekle ✓</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Madde 2: Aylık Toplam Çalışma Saatleri & Geriye Dönük Ay Kayıtları Paneli -->
+  <div class="sheet-backdrop" id="monthlySheet">
+    <div class="sheet">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-head">
+        <div class="sheet-title">📊 Aylık Toplam Çalışma Saatleri</div>
+        <button class="sheet-close" onclick="closeSheet('monthlySheet')">✕</button>
+      </div>
+
+      <div>
+        <div class="sec-label">Kayıtlı Aylar (Geriye Dönük Arşiv)</div>
+        <div class="month-tabs" id="monthTabs"></div>
+      </div>
+
+      <div id="monthlyTableWrap"></div>
+
+      <div class="sheet-foot">
+        <button class="m-btn m-btn-primary" onclick="closeSheet('monthlySheet')">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Geçmiş Haftalar & Kayıt Arşivi Paneli -->
+  <div class="sheet-backdrop" id="historySheet">
+    <div class="sheet">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-head">
+        <div class="sheet-title">Kayıtlı & Geçmiş Haftalar</div>
+        <button class="sheet-close" onclick="closeSheet('historySheet')">✕</button>
+      </div>
+      <div style="font-size:10.5px;color:#475569;font-weight:600;">
+        İstediğiniz haftaya geçerek geçmiş kayıtları inceleyebilir ve üzerinde düzenleme yapabilirsiniz.
+      </div>
+      <div class="history-list" id="historyList"></div>
+      <div class="sheet-foot">
+        <button class="m-btn m-btn-primary" onclick="closeSheet('historySheet')">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Geçmiş Hafta Silme Onay Paneli -->
+  <div class="sheet-backdrop" id="deleteWeekConfirmSheet">
+    <div class="sheet">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-head">
+        <div class="sheet-title">Hafta Kaydını Sil</div>
+        <button class="sheet-close" onclick="cancelDeleteWeek()">✕</button>
+      </div>
+      <div style="font-size:12px;color:#1e293b;font-weight:700;line-height:1.5;" id="deleteWeekConfirmText">
+        Bu haftayı silmek istiyor musunuz?
+      </div>
+      <div class="sheet-foot">
+        <button class="m-btn m-btn-soft" onclick="cancelDeleteWeek()">Vazgeç</button>
+        <button class="m-btn m-btn-danger" onclick="executeDeleteWeek()">Evet, Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sıfırlama Onay Paneli -->
+  <div class="sheet-backdrop" id="clearConfirmSheet">
+    <div class="sheet">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-head">
+        <div class="sheet-title">Çalışma Saatlerini Sıfırla</div>
+        <button class="sheet-close" onclick="closeSheet('clearConfirmSheet')">✕</button>
+      </div>
+      <div style="font-size:12px;color:#1e293b;font-weight:700;line-height:1.5;">
+        Bu haftanın tarihi ve personel listesi korunacak, yalnızca <b>tüm çalışma saatleri kutucukları</b> temizlenecektir. Devam edilsin mi?
+      </div>
+      <div class="sheet-foot">
+        <button class="m-btn m-btn-soft" onclick="closeSheet('clearConfirmSheet')">Vazgeç</button>
+        <button class="m-btn m-btn-danger" onclick="executeClearHours()">Evet, Saatleri Temizle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mola Dökümü -->
+  <div class="sheet-backdrop" id="breakdownSheet">
+    <div class="sheet">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-head">
+        <div class="sheet-title" id="breakdownTitle">Mola Dökümü</div>
+        <button class="sheet-close" onclick="closeSheet('breakdownSheet')">✕</button>
+      </div>
+      <div id="breakdownBody"></div>
+      <div class="sheet-foot">
+        <button class="m-btn m-btn-primary" onclick="closeSheet('breakdownSheet')">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Personel Ekle / Düzenle -->
+  <div class="sheet-backdrop" id="personSheet">
+    <div class="sheet">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-head">
+        <div class="sheet-title" id="personSheetTitle">Personel</div>
+        <button class="sheet-close" onclick="closeSheet('personSheet')">✕</button>
+      </div>
+      <div>
+        <div class="sec-label">Adı Soyadı</div>
+        <input type="text" class="form-input" id="pNameInput" placeholder="Örn: Hasan" />
+      </div>
+      <div>
+        <div class="sec-label">Görevi (Hazır Seç veya Yaz)</div>
+        <div class="chip-grid" style="margin-bottom:6px;">
+          <button type="button" class="v-chip" onclick="setRoleText('M.S.')">M.S.</button>
+          <button type="button" class="v-chip" onclick="setRoleText('M.S.Y.')">M.S.Y.</button>
+          <button type="button" class="v-chip" onclick="setRoleText('G.T.')">G.T.</button>
+          <button type="button" class="v-chip" onclick="setRoleText('PER.')">PER.</button>
+        </div>
+        <input type="text" class="form-input" id="pRoleInput" placeholder="PER." />
+      </div>
+      <div>
+        <div class="sec-label">Haftalık Hedef Saat</div>
+        <input type="number" class="form-input" id="pTargetInput" step="0.5" value="45" />
+      </div>
+
+      <div id="personOrderWrap" style="display:none;">
+        <div class="sec-label">Listede Sıralama</div>
+        <div class="move-order-row">
+          <button type="button" class="m-btn m-btn-soft" style="padding:8px;" onclick="movePerson(-1)">▲ Yukarı Taşı</button>
+          <button type="button" class="m-btn m-btn-soft" style="padding:8px;" onclick="movePerson(1)">▼ Aşağı Taşı</button>
+        </div>
+      </div>
+      <div class="sheet-foot" id="personSheetFoot"></div>
+    </div>
+  </div>
+
+  <!-- Hafta ve Tarih Ayarları -->
+  <div class="sheet-backdrop" id="metaSheet">
+    <div class="sheet">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-head">
+        <div class="sheet-title">Hafta ve Tarih Ayarları</div>
+        <button class="sheet-close" onclick="closeSheet('metaSheet')">✕</button>
+      </div>
+      <div>
+        <div class="sec-label">Hafta Etiketi</div>
+        <input type="text" class="form-input" id="mWeekInput" />
+      </div>
+      <div>
+        <div class="sec-label">Başlık</div>
+        <input type="text" class="form-input" id="mTitleInput" />
+      </div>
+      <div>
+        <div class="sec-label">Mağaza Sorumlusu</div>
+        <input type="text" class="form-input" id="mManagerInput" />
+      </div>
+      <div>
+        <div class="sec-label">Pazartesi Başlangıç Tarihi (Gün 1)</div>
+        <input type="date" class="form-input" id="mStartDateInput" />
+      </div>
+      <div class="sheet-foot">
+        <button class="m-btn m-btn-soft" onclick="closeSheet('metaSheet')">İptal</button>
+        <button class="m-btn m-btn-primary" onclick="saveMetaSheet()">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "vardiya_android_v47";
+    const DAYS = ["P.TESİ", "SALI", "ÇARŞ.", "PERŞ.", "CUMA", "C.TESİ", "PAZAR"];
+    const MONTHS_TR = [
+      "OCAK", "ŞUBAT", "MART", "NİSAN", "MAYIS", "HAZİRAN",
+      "TEMMUZ", "AĞUSTOS", "EYLÜL", "EKİM", "KASIM", "ARALIK"
+    ];
+    const BASE_START_DATE = "2026-11-30";
+
+    const DEFAULT_MORNING_SHIFTS = [
+      "08:45-15:45",
+      "08:45-16:15",
+      "08:45-16:45",
+      "08:45-17:45",
+      "08:45-18:15",
+      "08:45-18:45",
+      "08:45-19:15",
+      "08:45-21:15"
+    ];
+
+    const DEFAULT_AFTERNOON_SHIFTS = [
+      "12:15-21:15",
+      "13:15-21:15",
+      "14:15-21:15"
+    ];
+
+    function getPresets() {
+      if (!store.presets) {
+        store.presets = {
+          morning: DEFAULT_MORNING_SHIFTS.slice(),
+          afternoon: DEFAULT_AFTERNOON_SHIFTS.slice()
+        };
+      }
+      if (!Array.isArray(store.presets.morning)) store.presets.morning = DEFAULT_MORNING_SHIFTS.slice();
+      if (!Array.isArray(store.presets.afternoon)) store.presets.afternoon = DEFAULT_AFTERNOON_SHIFTS.slice();
+      return store.presets;
+    }
+
+    function emptyShifts() {
+      return [[""], [""], [""], [""], [""], [""], [""]];
+    }
+
+    function createInitialWeek() {
+      return {
+        id: "w_" + Date.now(),
+        weekNumber: 1,
+        weekLabel: "1. HAFTA",
+        title: "HAFTALIK ÇALIŞMA PROGRAMI",
+        manager: "H. Gökmen",
+        startDate: BASE_START_DATE,
+        shipDays: [false, false, false, false, false, false, false],
+        cleanDays: [false, false, false, false, false, false, false],
+        rows: [
+          { id: "r1", name: "Hasan", role: "M.S.", target: 45, isExtra: false, shifts: emptyShifts() },
+          { id: "r2", name: "Funda", role: "M.S.Y.", target: 45, isExtra: false, shifts: emptyShifts() },
+          { id: "r3", name: "Kader", role: "G.T.", target: 45, isExtra: false, shifts: emptyShifts() },
+          { id: "r4", name: "Berfin", role: "PER.", target: 45, isExtra: false, shifts: emptyShifts() },
+          { id: "r5", name: "Talip", role: "PER.", target: 45, isExtra: false, shifts: emptyShifts() },
+          { id: "r6", name: "Açelya", role: "PER.", target: 45, isExtra: false, shifts: emptyShifts() }
+        ]
+      };
+    }
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("vardiya_android_v46") || localStorage.getItem("vardiya_android_v45") || localStorage.getItem("vardiya_android_v44") || localStorage.getItem("vardiya_android_v43") || localStorage.getItem("vardiya_android_v42") || localStorage.getItem("vardiya_android_v41") || localStorage.getItem("vardiya_android_v40") || localStorage.getItem("vardiya_android_v39") || localStorage.getItem("vardiya_android_v38") || localStorage.getItem("vardiya_android_v37") || localStorage.getItem("vardiya_android_v36") || localStorage.getItem("vardiya_android_v35") || localStorage.getItem("vardiya_android_v34") || localStorage.getItem("vardiya_android_v33") || localStorage.getItem("vardiya_android_v32") || localStorage.getItem("vardiya_android_v31") || localStorage.getItem("vardiya_android_v30") || localStorage.getItem("vardiya_android_v29") || localStorage.getItem("vardiya_android_v28") || localStorage.getItem("vardiya_android_v27") || localStorage.getItem("vardiya_android_v26") || localStorage.getItem("vardiya_android_v25") || localStorage.getItem("vardiya_android_v24") || localStorage.getItem("vardiya_android_v23") || localStorage.getItem("vardiya_android_v22") || localStorage.getItem("vardiya_android_v21") || localStorage.getItem("vardiya_android_v20") || localStorage.getItem("vardiya_android_v19") || localStorage.getItem("vardiya_android_v18") || localStorage.getItem("vardiya_android_v17") || localStorage.getItem("vardiya_android_v16") || localStorage.getItem("vardiya_android_v15") || localStorage.getItem("vardiya_android_v14") || localStorage.getItem("vardiya_android_v13") || localStorage.getItem("vardiya_android_v12") || localStorage.getItem("vardiya_android_v11") || localStorage.getItem("vardiya_android_v10") || localStorage.getItem("vardiya_android_v9");
+        if (!raw) {
+          const w0 = createInitialWeek();
+          return { activeIndex: 0, weeks: [w0] };
+        }
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.weeks) && parsed.weeks.length > 0) {
+          parsed.weeks.forEach((w) => {
+            if (!Array.isArray(w.shipDays) || w.shipDays.length !== 7) {
+              w.shipDays = [false, false, false, false, false, false, false];
+            } else {
+              w.shipDays = w.shipDays.map(Boolean);
+            }
+            if (!Array.isArray(w.cleanDays) || w.cleanDays.length !== 7) {
+              w.cleanDays = [false, false, false, false, false, false, false];
+            } else {
+              w.cleanDays = w.cleanDays.map(Boolean);
+            }
+            if (Array.isArray(w.rows)) {
+              w.rows.forEach((r) => {
+                if (!Array.isArray(r.shifts) || r.shifts.length !== 7) {
+                  const base = emptyShifts();
+                  if (Array.isArray(r.shifts)) {
+                    for (let i = 0; i < Math.min(7, r.shifts.length); i++) {
+                      base[i] = Array.isArray(r.shifts[i]) ? r.shifts[i] : [r.shifts[i] || ""];
+                    }
+                  }
+                  r.shifts = base;
+                } else {
+                  r.shifts = r.shifts.map((s) => (Array.isArray(s) ? s : [s || ""]));
+                }
+              });
+            }
+          });
+          if (typeof parsed.activeIndex !== "number" || parsed.activeIndex < 0 || parsed.activeIndex >= parsed.weeks.length) {
+            parsed.activeIndex = parsed.weeks.length - 1;
+          }
+          if (!parsed.presets) {
+            parsed.presets = {
+              morning: DEFAULT_MORNING_SHIFTS.slice(),
+              afternoon: DEFAULT_AFTERNOON_SHIFTS.slice()
+            };
+          }
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed)); } catch (e) {}
+          return parsed;
+        }
+      } catch (e) {}
+      const w0 = createInitialWeek();
+      return {
+        activeIndex: 0,
+        weeks: [w0],
+        presets: {
+          morning: DEFAULT_MORNING_SHIFTS.slice(),
+          afternoon: DEFAULT_AFTERNOON_SHIFTS.slice()
+        }
+      };
+    }
+
+    let store = loadStore();
+    function getState() {
+      return store.weeks[store.activeIndex];
+    }
+
+    function saveStore() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      } catch (e) {}
+    }
+
+    let activeCell = null;
+    let editPersonIdx = null;
+    let splitEnabled = false;
+    let selectedMonthKey = null;
+    let pendingDeleteWeekIdx = null;
+
+    const timeDraft = {
+      s1Start: 8 * 60 + 45,
+      s1End: 16 * 60 + 45,
+      s2Start: 17 * 60 + 15,
+      s2End: 21 * 60 + 15,
+      presetStart: 8 * 60 + 45,
+      presetEnd: 17 * 60 + 15
+    };
+
+    let presetDelMode = { morning: false, afternoon: false };
+    let presetAddGroup = "morning";
+
+    let clockTargetKey = "s1Start";
+    let clockMode = "hour";
+    let tempHour = 8;
+    let tempMinute = 45;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    /* Tarih yardımcıları */
+    function parseIsoDate(iso) {
+      const parts = String(iso || BASE_START_DATE).split("-").map(Number);
+      if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) {
+        return new Date(2026, 10, 30);
+      }
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function toIsoDate(dt) {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const d = String(dt.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDaysIso(iso, daysToAdd) {
+      const dt = parseIsoDate(iso);
+      dt.setDate(dt.getDate() + daysToAdd);
+      return toIsoDate(dt);
+    }
+
+    function formatTrDate(iso) {
+      const dt = parseIsoDate(iso);
+      const d = String(dt.getDate()).padStart(2, "0");
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const y = dt.getFullYear();
+      return `${d}.${m}.${y}`;
+    }
+
+    function formatDayNumberOnly(iso) {
+      const dt = parseIsoDate(iso);
+      return String(dt.getDate());
+    }
+
+    function getMonthKeyFromIso(iso) {
+      const dt = parseIsoDate(iso);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
+    function formatMonthTitle(monthKey) {
+      const [y, m] = monthKey.split("-").map(Number);
+      return `${MONTHS_TR[(m || 1) - 1]} ${y}`;
+    }
+
+    function parseToMin(str) {
+      if (!str) return null;
+      const m = String(str).trim().replace(".", ":").match(/^(\d{1,2}):(\d{1,2})$/);
+      if (!m) return null;
+      const h = parseInt(m[1], 10), mm = parseInt(m[2], 10);
+      if (h < 0 || h > 24 || mm < 0 || mm >= 60) return null;
+      return h * 60 + mm;
+    }
+
+    function minToStr(mins) {
+      const norm = ((mins % 1440) + 1440) % 1440;
+      const h = Math.floor(norm / 60);
+      const m = norm % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function intervalMinutes(raw) {
+      if (!raw || /^b$/i.test(String(raw).trim())) return 0;
+      const parts = String(raw).trim().split("-");
+      if (parts.length !== 2) return 0;
+      const a = parseToMin(parts[0]), b = parseToMin(parts[1]);
+      if (a === null || b === null) return 0;
+      let diff = b - a;
+      if (diff <= 0) diff += 1440;
+      return diff;
+    }
+
+    /* Çalışma Saatleri Tablosu Mola Kuralları */
+    function breakForGross(gross) {
+      if (gross <= 4.0) return 0;
+      if (gross <= 5.5) return 0.5;
+      if (gross <= 8.25) return 1.0;
+      return 1.5;
+    }
+
+    function calcDayFromShifts(arr) {
+      let totalGross = 0, totalBrk = 0, totalNet = 0, off = false, worked = false;
+      arr.forEach((v) => {
+        const val = String(v || "").trim();
+        if (/^b$/i.test(val)) off = true;
+        else if (val) {
+          const im = intervalMinutes(val);
+          if (im > 0) {
+            worked = true;
+            const segGross = +(im / 60).toFixed(2);
+            const segBrk = breakForGross(segGross);
+            const segNet = Math.max(0, +(segGross - segBrk).toFixed(2));
+            totalGross = +(totalGross + segGross).toFixed(2);
+            totalBrk = +(totalBrk + segBrk).toFixed(2);
+            totalNet = +(totalNet + segNet).toFixed(2);
+          }
+        }
+      });
+      return { gross: totalGross, brk: totalBrk, net: totalNet, isOff: off && !worked };
+    }
+
+    function calcWeekPersonMonthStats(weekObj, pKey) {
+      const sameNameRows = weekObj.rows.filter((r) => (r.name || "").trim().toLowerCase() === pKey);
+      const mainRow = sameNameRows.find((r) => !r.isExtra) || sameNameRows[0];
+      const baseTarget = mainRow ? (Number(mainRow.target) || 45) : 45;
+      const startIso = weekObj.startDate || BASE_START_DATE;
+
+      const dayMonthKeys = [];
+      const monthCounts = new Map();
+      for (let d = 0; d < 7; d++) {
+        const dIso = addDaysIso(startIso, d);
+        const mk = getMonthKeyFromIso(dIso);
+        dayMonthKeys.push(mk);
+        monthCounts.set(mk, (monthCounts.get(mk) || 0) + 1);
+      }
+
+      let primaryMonthKey = dayMonthKeys[6];
+      let maxCnt = -1;
+      monthCounts.forEach((cnt, mk) => {
+        if (cnt >= maxCnt) {
+          maxCnt = cnt;
+          primaryMonthKey = mk;
+        }
+      });
+
+      let currentMonthNet = 0;
+      let currentMonthDays = 0;
+      let hasCurrentMonthActivity = false;
+
+      for (let d = 0; d < 7; d++) {
+        const combined = [];
+        sameNameRows.forEach((sr) => {
+          const arr = Array.isArray(sr.shifts[d]) ? sr.shifts[d] : [sr.shifts[d] || ""];
+          arr.forEach((x) => { if (String(x || "").trim()) combined.push(String(x || "").trim()); });
+        });
+        const res = calcDayFromShifts(combined);
+        if (dayMonthKeys[d] === primaryMonthKey) {
+          currentMonthDays++;
+          currentMonthNet = +(currentMonthNet + res.net).toFixed(2);
+          if (res.gross > 0 || res.isOff) hasCurrentMonthActivity = true;
+        }
+      }
+
+      // Ay içi hafta hedefi: 7 gün tam ise 45s (baseTarget), eksik gün varsa haftalık 1 izin düşülerek (N - 1) * (baseTarget / 6) -> 6 gün için 5 * 7.5 = 37.5s
+      const dailyUnit = baseTarget / 6;
+      const adjustedTarget = currentMonthDays === 7
+        ? baseTarget
+        : +(Math.max(0, currentMonthDays - 1) * dailyUnit).toFixed(2);
+
+      let weekDelta = +(currentMonthNet - adjustedTarget).toFixed(2);
+      if (Math.abs(weekDelta) < 0.05) weekDelta = 0;
+
+      return {
+        primaryMonthKey,
+        currentMonthDays,
+        currentMonthNet,
+        adjustedTarget,
+        weekDelta,
+        hasCurrentMonthActivity
+      };
+    }
+
+    function calcPerson(rowIdx) {
+      const state = getState();
+      const row = state.rows[rowIdx];
+      const key = (row.name || "").trim().toLowerCase();
+      const sameNameRows = state.rows.filter((r) => (r.name || "").trim().toLowerCase() === key);
+
+      let totalGross = 0, totalBreak = 0, totalNet = 0;
+      const days = [];
+
+      for (let d = 0; d < 7; d++) {
+        const combined = [];
+        sameNameRows.forEach((sr) => {
+          const arr = Array.isArray(sr.shifts[d]) ? sr.shifts[d] : [sr.shifts[d] || ""];
+          arr.forEach((x) => { if (String(x || "").trim()) combined.push(String(x || "").trim()); });
+        });
+
+        const res = calcDayFromShifts(combined);
+        totalGross += res.gross;
+        totalBreak += res.brk;
+        totalNet += res.net;
+
+        days.push({ dayName: DAYS[d], ...res });
+      }
+
+      const mainRow = sameNameRows.find((r) => !r.isExtra) || row;
+      const startIso = state.startDate || BASE_START_DATE;
+
+      const curStats = calcWeekPersonMonthStats(state, key);
+      const primaryMonthKey = curStats.primaryMonthKey;
+
+      for (let d = 0; d < 7; d++) {
+        const dIso = addDaysIso(startIso, d);
+        const mk = getMonthKeyFromIso(dIso);
+        days[d].dayIso = dIso;
+        days[d].monthKey = mk;
+        days[d].isPrevMonth = (mk !== primaryMonthKey);
+      }
+
+      // Aynı ay içindeki önceki haftalardan devreden kümülatif bakiye (ay sonuna kadar mahsuplaşma)
+      let prevMonthBalance = 0;
+      const indexedWeeks = store.weeks
+        .map((w, idx) => ({ w, idx }))
+        .sort((a, b) => (a.w.startDate || BASE_START_DATE).localeCompare(b.w.startDate || BASE_START_DATE));
+
+      for (let i = 0; i < indexedWeeks.length; i++) {
+        const { w, idx } = indexedWeeks[i];
+        if (idx === store.activeIndex) break;
+        const wStart = w.startDate || BASE_START_DATE;
+        if (wStart > startIso) continue;
+        const st = calcWeekPersonMonthStats(w, key);
+        if (st.primaryMonthKey === primaryMonthKey && (st.hasCurrentMonthActivity || st.currentMonthNet > 0)) {
+          prevMonthBalance = +(prevMonthBalance + st.weekDelta).toFixed(2);
+        }
+      }
+
+      const weekDelta = curStats.weekDelta;
+      let cumulativeDiff = +(prevMonthBalance + weekDelta).toFixed(2);
+      if (Math.abs(cumulativeDiff) < 0.05) cumulativeDiff = 0;
+
+      const baseTarget = Number(mainRow.target) || 45;
+
+      return {
+        name: row.name,
+        role: mainRow.role,
+        target: baseTarget,
+        adjustedTarget: curStats.adjustedTarget,
+        currentMonthNet: curStats.currentMonthNet,
+        currentMonthDays: curStats.currentMonthDays,
+        hasCurrentMonthActivity: curStats.hasCurrentMonthActivity,
+        primaryMonthKey,
+        prevMonthBalance,
+        weekDelta,
+        hpDiff: cumulativeDiff,
+        totalGross: +totalGross.toFixed(2),
+        totalBreak: +totalBreak.toFixed(2),
+        totalNet: +totalNet.toFixed(2),
+        days
+      };
+    }
+
+    /* Aylık Toplam Hesaplama:
+       - Yalnızca Personel, Aylık Net ve Kalan (195s) gösterilir; eksik/fazla alanı kaldırılmıştır.
+    */
+    function buildMonthlyAggregates() {
+      const monthMap = new Map();
+      const dateRecords = new Map();
+
+      store.weeks.forEach((w, wIdx) => {
+        const sIso = w.startDate || BASE_START_DATE;
+        for (let d = 0; d < 7; d++) {
+          const dayIso = addDaysIso(sIso, d);
+          dateRecords.set(dayIso, { week: w, weekIdx: wIdx, dayIdx: d });
+        }
+      });
+
+      const sortedDates = Array.from(dateRecords.keys()).sort();
+
+      const dailyPersonNet = new Map();
+      sortedDates.forEach((dayIso) => {
+        const { week, dayIdx } = dateRecords.get(dayIso);
+        const dayMap = new Map();
+        const personDayShifts = new Map();
+
+        week.rows.forEach((r) => {
+          const pKey = (r.name || "").trim().toLowerCase();
+          if (!pKey) return;
+          if (!personDayShifts.has(pKey)) {
+            personDayShifts.set(pKey, {
+              name: r.name.trim(),
+              role: r.role || "PER.",
+              isExtra: !!r.isExtra,
+              hasExtraShift: false,
+              shifts: []
+            });
+          }
+          const rec = personDayShifts.get(pKey);
+          if (!r.isExtra) {
+            rec.name = r.name.trim();
+            rec.role = r.role || rec.role;
+          }
+          const arr = Array.isArray(r.shifts[dayIdx]) ? r.shifts[dayIdx] : [r.shifts[dayIdx] || ""];
+          arr.forEach((x) => {
+            if (String(x || "").trim()) {
+              rec.shifts.push(String(x || "").trim());
+              if (r.isExtra) rec.hasExtraShift = true;
+            }
+          });
+        });
+
+        personDayShifts.forEach((rec, pKey) => {
+          const calc = calcDayFromShifts(rec.shifts);
+          const validShifts = rec.shifts.filter((x) => String(x || "").trim() && !/^b$/i.test(String(x || "").trim()));
+          const isSplitDay = rec.hasExtraShift || validShifts.length > 1;
+          const effectiveBrkHours = isSplitDay ? breakForGross(calc.net) : calc.brk;
+          dayMap.set(pKey, {
+            name: rec.name,
+            role: rec.role,
+            net: calc.net,
+            breakMin: Math.round(effectiveBrkHours * 60)
+          });
+        });
+
+        dailyPersonNet.set(dayIso, dayMap);
+      });
+
+      sortedDates.forEach((dayIso) => {
+        const mKey = getMonthKeyFromIso(dayIso);
+        if (!monthMap.has(mKey)) {
+          monthMap.set(mKey, {
+            monthKey: mKey,
+            title: formatMonthTitle(mKey),
+            people: new Map()
+          });
+        }
+        const mObj = monthMap.get(mKey);
+        const dayMap = dailyPersonNet.get(dayIso);
+        dayMap.forEach((dRec, pKey) => {
+          if (!mObj.people.has(pKey)) {
+            mObj.people.set(pKey, {
+              name: dRec.name,
+              role: dRec.role,
+              net: 0,
+              breakMin: 0
+            });
+          }
+          const pAgg = mObj.people.get(pKey);
+          pAgg.name = dRec.name;
+          pAgg.role = dRec.role;
+          pAgg.net = +(pAgg.net + dRec.net).toFixed(2);
+          pAgg.breakMin = (pAgg.breakMin || 0) + (dRec.breakMin || 0);
+        });
+      });
+
+      return Array.from(monthMap.values());
+    }
+
+    function openMonthlySheet() {
+      const months = buildMonthlyAggregates();
+      if (!months.length) {
+        toast("Henüz aylık veri bulunmuyor");
+        return;
+      }
+
+      const curWeek = getState();
+      const defaultMonthKey = getMonthKeyFromIso(addDaysIso(curWeek.startDate || BASE_START_DATE, 6));
+      if (!selectedMonthKey || !months.some((m) => m.monthKey === selectedMonthKey)) {
+        selectedMonthKey = months.some((m) => m.monthKey === defaultMonthKey)
+          ? defaultMonthKey
+          : months[months.length - 1].monthKey;
+      }
+
+      renderMonthlyContent(months);
+      document.getElementById("monthlySheet").classList.add("open");
+    }
+
+    function selectMonthTab(mKey) {
+      selectedMonthKey = mKey;
+      renderMonthlyContent(buildMonthlyAggregates());
+      const wrap = document.getElementById("monthlyTableWrap");
+      if (wrap) {
+        wrap.classList.remove("is-switching");
+        void wrap.offsetWidth;
+        wrap.classList.add("is-switching");
+      }
+    }
+
+    function renderMonthlyContent(months) {
+      const tabsEl = document.getElementById("monthTabs");
+      let tHtml = "";
+      months.forEach((m) => {
+        const activeCls = m.monthKey === selectedMonthKey ? "active" : "";
+        tHtml += `<button type="button" class="month-tab ${activeCls}" onclick="selectMonthTab('${m.monthKey}')">${esc(m.title)}</button>`;
+      });
+      tabsEl.innerHTML = tHtml;
+
+      const activeMonth = months.find((m) => m.monthKey === selectedMonthKey) || months[months.length - 1];
+      const peopleArr = Array.from(activeMonth.people.values());
+
+      const MONTHLY_TARGET = 195;
+      let totalMonthNet = 0;
+
+      let h = `<table class="b-table"><thead><tr>`;
+      h += `<th style="text-align:left;padding-left:6px;">Personel</th>`;
+      h += `<th style="text-align:right;padding-right:6px;">Mola (dk)</th>`;
+      h += `<th style="text-align:right;padding-right:6px;">Aylık Net</th>`;
+      h += `<th style="text-align:right;padding-right:6px;">Kalan (195s)</th>`;
+      h += `</tr></thead><tbody>`;
+
+      peopleArr.forEach((p) => {
+        totalMonthNet = +(totalMonthNet + p.net).toFixed(2);
+        const rem = +(MONTHLY_TARGET - p.net).toFixed(2);
+        const remText = rem > 0 ? `${fmt(rem)}s` : (rem === 0 ? "Tamam" : `+${fmt(Math.abs(rem))}s Fazla`);
+        const remColor = rem > 0 ? "#d97706" : (rem === 0 ? "#059669" : "#2563eb");
+        const breakMin = p.breakMin || 0;
+        const breakColor = breakMin > 0 ? "#7c3aed" : "#64748b";
+        const netColor = p.net > 0 ? "#059669" : "#64748b";
+
+        h += `<tr>`;
+        h += `<td style="text-align:left;padding-left:6px;">${esc(p.name)} <span style="font-size:8.5px;color:#64748b;">(${esc(p.role)})</span></td>`;
+        h += `<td style="text-align:right;padding-right:6px;color:${breakColor};font-weight:800;font-size:11px;">${breakMin} dk</td>`;
+        h += `<td style="text-align:right;padding-right:6px;color:${netColor};font-weight:900;font-size:11.5px;">${fmt(p.net)}s</td>`;
+        h += `<td style="text-align:right;padding-right:6px;color:${remColor};font-weight:900;font-size:11px;">${remText}</td>`;
+        h += `</tr>`;
+      });
+      h += `</tbody></table>`;
+
+      h += `<div style="margin-top:8px;font-size:11.5px;line-height:1.5;background:#f1f5f9;padding:9px 11px;border-radius:11px;border:1px solid #cbd5e1;display:flex;justify-content:space-between;align-items:center;">`;
+      h += `<span><b>${esc(activeMonth.title)}</b> Toplam Net:</span>`;
+      h += `<b style="color:#047857;font-size:13px;">${fmt(totalMonthNet)}s</b>`;
+      h += `</div>`;
+
+      document.getElementById("monthlyTableWrap").innerHTML = h;
+    }
+
+    function getShiftColorClass(arr) {
+      const firstShift = arr[0] || "";
+      const lastShift = arr[arr.length - 1] || firstShift;
+
+      const startStr = (firstShift.split("-")[0] || "").trim().replace(".", ":");
+      const endParts = lastShift.split("-");
+      const endStr = (endParts[endParts.length - 1] || "").trim().replace(".", ":");
+
+      const startMin = parseToMin(startStr);
+      const endMin = parseToMin(endStr);
+
+      const isMorning0845 = (startMin === 8 * 60 + 45);
+      const isClosing2115 = (endMin === 21 * 60 + 15);
+
+      if (isMorning0845 && !isClosing2115) return "shift-green";
+      if (isMorning0845 && isClosing2115) return "shift-blue";
+      if (startMin === 14 * 60 + 15) return "shift-orange";
+      if (!isMorning0845 && isClosing2115) return "shift-yellow";
+      return "shift-neutral";
+    }
+
+    function fmt(n) {
+      return Number.isInteger(n) ? String(n) : String(+n.toFixed(2));
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function renderReadyShiftChips() {
+      const presets = getPresets();
+
+      const mTag = document.getElementById("morningCountTag");
+      if (mTag) mTag.textContent = `(${presets.morning.length})`;
+      const btnDelM = document.getElementById("btnDelMorning");
+      if (btnDelM) {
+        btnDelM.classList.toggle("is-del-active", presetDelMode.morning);
+        btnDelM.textContent = presetDelMode.morning ? "✓ Bitti" : "🗑 Sil";
+      }
+
+      const mWrap = document.getElementById("morningShiftChips");
+      let mHtml = "";
+      presets.morning.forEach((sh, idx) => {
+        const res = calcDayFromShifts([sh]);
+        if (presetDelMode.morning) {
+          mHtml += `<div class="v-chip-wrap"><button type="button" class="v-chip del-mode" onclick="deletePresetItem('morning', ${idx})">${esc(sh)}<small style="color:#be123c;">Silmek için dokun</small></button><span class="v-chip-del-x">✕</span></div>`;
+        } else {
+          mHtml += `<button type="button" class="v-chip" onclick="quickSet('${esc(sh)}')">${esc(sh)}<small>Net ${fmt(res.net)}s</small></button>`;
+        }
+      });
+      if (!presets.morning.length) {
+        mHtml = `<div style="grid-column:1/-1;font-size:10px;color:#64748b;text-align:center;padding:4px;">Kayıtlı sabah vardiyası yok. "+ Ekle" ile ekleyin.</div>`;
+      }
+      mWrap.innerHTML = mHtml;
+
+      const aTag = document.getElementById("afternoonCountTag");
+      if (aTag) aTag.textContent = `(${presets.afternoon.length})`;
+      const btnDelA = document.getElementById("btnDelAfternoon");
+      if (btnDelA) {
+        btnDelA.classList.toggle("is-del-active", presetDelMode.afternoon);
+        btnDelA.textContent = presetDelMode.afternoon ? "✓ Bitti" : "🗑 Sil";
+      }
+
+      const aWrap = document.getElementById("afternoonShiftChips");
+      let aHtml = "";
+      presets.afternoon.forEach((sh, idx) => {
+        const res = calcDayFromShifts([sh]);
+        if (presetDelMode.afternoon) {
+          aHtml += `<div class="v-chip-wrap"><button type="button" class="v-chip del-mode" onclick="deletePresetItem('afternoon', ${idx})">${esc(sh)}<small style="color:#be123c;">Silmek için dokun</small></button><span class="v-chip-del-x">✕</span></div>`;
+        } else {
+          aHtml += `<button type="button" class="v-chip" onclick="quickSet('${esc(sh)}')">${esc(sh)}<small>Net ${fmt(res.net)}s</small></button>`;
+        }
+      });
+      if (!presets.afternoon.length) {
+        aHtml = `<div style="grid-column:1/-1;font-size:10px;color:#64748b;text-align:center;padding:4px;">Kayıtlı akşam vardiyası yok. "+ Ekle" ile ekleyin.</div>`;
+      }
+      aWrap.innerHTML = aHtml;
+    }
+
+    function togglePresetDelMode(group) {
+      presetDelMode[group] = !presetDelMode[group];
+      renderReadyShiftChips();
+    }
+
+    function deletePresetItem(group, idx) {
+      const presets = getPresets();
+      const removed = presets[group].splice(idx, 1)[0];
+      if (!presets[group].length) presetDelMode[group] = false;
+      saveStore();
+      renderReadyShiftChips();
+      toast(`${removed} hazır listeden silindi`);
+    }
+
+    function openPresetModal(group) {
+      presetAddGroup = group;
+      presetDelMode[group] = false;
+      renderReadyShiftChips();
+      if (group === "morning") {
+        timeDraft.presetStart = 8 * 60 + 45;
+        timeDraft.presetEnd = 17 * 60 + 15;
+        document.getElementById("presetModalTitle").textContent = "🌅 Sabah Hazır Vardiya Ekle";
+      } else {
+        timeDraft.presetStart = 12 * 60 + 15;
+        timeDraft.presetEnd = 21 * 60 + 15;
+        document.getElementById("presetModalTitle").textContent = "🌆 Öğlen / Kapanış Vardiya Ekle";
+      }
+      refreshTimeLabels();
+      document.getElementById("presetAddModal").classList.add("open");
+    }
+
+    function closePresetModal() {
+      const el = document.getElementById("presetAddModal");
+      if (!el || !el.classList.contains("open") || el.classList.contains("closing")) return;
+      el.classList.remove("open");
+      el.classList.add("closing");
+      clearTimeout(el._closeTimer);
+      el._closeTimer = setTimeout(() => {
+        el.classList.remove("closing");
+      }, 180);
+    }
+
+    function saveNewPreset() {
+      const sh = `${minToStr(timeDraft.presetStart)}-${minToStr(timeDraft.presetEnd)}`;
+      const presets = getPresets();
+      if (presets[presetAddGroup].includes(sh)) {
+        toast("Bu vardiya zaten listede var");
+        closePresetModal();
+        return;
+      }
+      presets[presetAddGroup].push(sh);
+      presets[presetAddGroup].sort((a, b) => {
+        const [a1, a2] = a.split("-").map(parseToMin);
+        const [b1, b2] = b.split("-").map(parseToMin);
+        return (a1 - b1) || (a2 - b2);
+      });
+      saveStore();
+      renderReadyShiftChips();
+      closePresetModal();
+      toast(`${sh} hazır listeye eklendi`);
+    }
+
+    function fitRowsToScreen() {
+      const card = document.querySelector(".board-card");
+      const thead = document.querySelector("table.grid thead");
+      const allRows = Array.from(document.querySelectorAll("table.grid tbody tr"));
+      if (!card || !thead || !allRows.length) return;
+
+      const statRows = allRows.filter((tr) => tr.classList.contains("stat-row"));
+      const shipRows = allRows.filter((tr) => tr.classList.contains("m-row"));
+      const personRows = allRows.filter((tr) => tr.classList.contains("person-row"));
+
+      const viewHeight = Math.max(480, window.innerHeight || document.documentElement.clientHeight || 800);
+      const headerEl = document.querySelector(".topbar");
+      const headerH = headerEl ? headerEl.offsetHeight : 96;
+      const targetBoardHeight = Math.max(420, viewHeight - headerH - 22);
+
+      const availTotal = targetBoardHeight - thead.offsetHeight - (allRows.length * 2.5) - 10;
+      const idealPerson = 46;
+      const minPerson = 40;
+      const maxPersonSum = Math.floor(availTotal * 0.62);
+
+      const pEach = personRows.length > 0
+        ? Math.max(minPerson, Math.min(idealPerson, Math.floor(maxPersonSum / personRows.length)))
+        : 44;
+
+      personRows.forEach((tr) => {
+        tr.style.height = pEach + "px";
+      });
+
+      const bottomCount = statRows.length + shipRows.length;
+      const remainForBottom = Math.max(bottomCount * 34, availTotal - (personRows.length * pEach));
+      const bEach = bottomCount > 0
+        ? Math.max(34, Math.min(44, Math.floor(remainForBottom / bottomCount)))
+        : 36;
+
+      statRows.forEach((tr) => {
+        tr.style.height = bEach + "px";
+      });
+      shipRows.forEach((tr) => {
+        tr.style.height = bEach + "px";
+      });
+    }
+    window.addEventListener("resize", fitRowsToScreen);
+
+    function render() {
+      const state = getState();
+      const startIso = state.startDate || BASE_START_DATE;
+      const endIso = addDaysIso(startIso, 6);
+
+      document.getElementById("weekChip").textContent = (state.weekLabel || "1. HAFTA").toUpperCase();
+      document.getElementById("appTitle").textContent = (state.title || "HAFTALIK ÇALIŞMA PROGRAMI").toUpperCase();
+      document.getElementById("appSub").textContent = `${formatTrDate(startIso)} - ${formatTrDate(endIso)} • Sorumlu: ${state.manager || "-"}`;
+
+      let dHtml = `<td class="d-lbl">TARİH</td>`;
+      for (let d = 0; d < 7; d++) {
+        const dayIso = addDaysIso(startIso, d);
+        dHtml += `<td>${formatDayNumberOnly(dayIso)}</td>`;
+      }
+      dHtml += `<td>NET</td>`;
+      dHtml += `<td>+-</td>`;
+      document.getElementById("datesRow").innerHTML = dHtml;
+
+      const MONTHLY_TARGET = 195;
+      const allMonthsData = buildMonthlyAggregates();
+      const curMonthKey = getMonthKeyFromIso(addDaysIso(startIso, 6));
+      const curMonthObj = allMonthsData.find((m) => m.monthKey === curMonthKey);
+
+      let bodyHtml = "";
+      state.rows.forEach((row, rIdx) => {
+        const info = calcPerson(rIdx);
+        const diff = +(info.totalNet - info.target).toFixed(2);
+        const pKey = (row.name || "").trim().toLowerCase();
+        const mPerson = curMonthObj ? curMonthObj.people.get(pKey) : null;
+        const mNet = mPerson ? mPerson.net : info.totalNet;
+        const mRem = +(MONTHLY_TARGET - mNet).toFixed(2);
+
+        bodyHtml += `<tr class="person-row">`;
+        bodyHtml += `<td class="p-box ${row.isExtra ? "extra-p" : ""}" onclick="openPersonSheet(${rIdx})">`;
+        bodyHtml += `<div class="p-top"><span class="p-role">${esc(row.role || "PER.")}</span>`;
+        bodyHtml += row.isExtra ? `<span class="p-extra-tag">EK</span>` : `<span class="p-target">${info.target}s</span>`;
+        bodyHtml += `</div><div class="p-name">${esc(row.name || "-")}</div></td>`;
+
+        for (let d = 0; d < 7; d++) {
+          const arr = (Array.isArray(row.shifts[d]) ? row.shifts[d] : [row.shifts[d] || ""]).map((x) => String(x || "").trim()).filter(Boolean);
+          let cls = "s-box", inner = "";
+
+          if (!arr.length) {
+            cls += " is-empty";
+            inner = `<span class="s-dash">-</span>`;
+          } else if (arr.length === 1 && /^b$/i.test(arr[0])) {
+            cls += " is-off";
+            inner = `<span class="s-off-badge">B</span>`;
+          } else {
+            cls += " " + getShiftColorClass(arr);
+            const cellCalc = calcDayFromShifts(arr);
+            const parts = arr[0].split("-");
+            if (parts.length === 2) {
+              inner = `<div class="s-stack"><span class="s-t1">${esc(parts[0])}</span><span class="s-t2">${esc(parts[1])}</span>`;
+              if (arr.length > 1) {
+                inner += `<span class="s-split">+${arr.length - 1} • ${fmt(cellCalc.net)}s</span>`;
+              } else if (cellCalc.net > 0) {
+                inner += `<span class="s-net-pill">${fmt(cellCalc.net)}s</span>`;
+              }
+              inner += `</div>`;
+            } else {
+              inner = `<div class="s-stack"><span class="s-t1">${esc(arr[0])}</span></div>`;
+            }
+          }
+          bodyHtml += `<td class="${cls}" onclick="openShiftSheet(${rIdx}, ${d})">${inner}</td>`;
+        }
+
+        if (row.isExtra) {
+          let extraRowNet = 0;
+          for (let d = 0; d < 7; d++) {
+            const eArr = (Array.isArray(row.shifts[d]) ? row.shifts[d] : [row.shifts[d] || ""]).map((x) => String(x || "").trim()).filter(Boolean);
+            extraRowNet = +(extraRowNet + calcDayFromShifts(eArr).net).toFixed(2);
+          }
+          bodyHtml += `<td class="n-box" onclick="openBreakdown(${rIdx})"><div class="n-main ok">${fmt(extraRowNet)}s</div></td>`;
+          bodyHtml += `<td class="hp-box"><span class="hp-dash">-</span></td>`;
+        } else {
+          let nCls = "ok";
+          if (Math.abs(diff) > 0.05) nCls = Math.abs(diff) >= 3 ? "bad" : "warn";
+          const dStr = diff === 0 ? "Tam" : (diff > 0 ? `+${fmt(diff)}s` : `${fmt(diff)}s`);
+          bodyHtml += `<td class="n-box" onclick="openBreakdown(${rIdx})"><div class="n-main ${nCls}">${fmt(info.totalNet)}s</div><div class="n-sub">${dStr}</div></td>`;
+
+          const hasMonthData = info.hasCurrentMonthActivity || info.currentMonthNet > 0 || Math.abs(info.prevMonthBalance) > 0.05;
+          if (!hasMonthData) {
+            bodyHtml += `<td class="hp-box"><span class="hp-dash">-</span></td>`;
+          } else if (info.hpDiff > 0) {
+            bodyHtml += `<td class="hp-box hp-plus" onclick="openBreakdown(${rIdx})"><span class="hp-val">+${fmt(info.hpDiff)}</span></td>`;
+          } else if (info.hpDiff < 0) {
+            bodyHtml += `<td class="hp-box hp-minus" onclick="openBreakdown(${rIdx})"><span class="hp-val">${fmt(info.hpDiff)}</span></td>`;
+          } else {
+            bodyHtml += `<td class="hp-box hp-zero" onclick="openBreakdown(${rIdx})"><span class="hp-val">0</span></td>`;
+          }
+        }
+        bodyHtml += `</tr>`;
+      });
+
+      const dayStats = [];
+
+      for (let d = 0; d < 7; d++) {
+        let openCnt = 0, closeCnt = 0, cnt1215 = 0, cnt1415 = 0;
+
+        state.rows.forEach((r) => {
+          const arr = (Array.isArray(r.shifts[d]) ? r.shifts[d] : [r.shifts[d] || ""])
+            .map((x) => String(x || "").trim())
+            .filter((x) => x && !/^b$/i.test(x));
+
+          arr.forEach((iv) => {
+            const parts = iv.split("-");
+            if (parts.length !== 2) return;
+            const sMin = parseToMin(parts[0].trim().replace(".", ":"));
+            const eMin = parseToMin(parts[1].trim().replace(".", ":"));
+            if (sMin === null || eMin === null) return;
+
+            if (sMin === 8 * 60 + 45) openCnt++;
+            if (sMin === 12 * 60 + 15) cnt1215++;
+            if (sMin === 14 * 60 + 15) cnt1415++;
+
+            let normStart = sMin;
+            let normEnd = eMin;
+            if (normEnd <= normStart) normEnd += 1440;
+            const closeTarget = 21 * 60 + 15;
+            if (eMin === closeTarget || normEnd >= closeTarget) closeCnt++;
+          });
+        });
+
+        dayStats.push({ openCnt, closeCnt, cnt1215, cnt1415 });
+      }
+
+      // 1. Satır: Açılış
+      bodyHtml += `<tr class="stat-row"><td class="stat-lbl">🌅 Açılış</td>`;
+      for (let d = 0; d < 7; d++) {
+        const c = dayStats[d].openCnt;
+        bodyHtml += c > 0
+          ? `<td class="stat-cell active-stat"><span class="stat-val-open">${c}</span></td>`
+          : `<td class="stat-cell">-</td>`;
+      }
+      bodyHtml += `<td class="stat-cnt"></td><td class="stat-cnt"></td></tr>`;
+
+      // 2. Satır: Kapanış
+      bodyHtml += `<tr class="stat-row"><td class="stat-lbl">🌙 Kapanış</td>`;
+      for (let d = 0; d < 7; d++) {
+        const c = dayStats[d].closeCnt;
+        bodyHtml += c > 0
+          ? `<td class="stat-cell active-stat"><span class="stat-val-close">${c}</span></td>`
+          : `<td class="stat-cell">-</td>`;
+      }
+      bodyHtml += `<td class="stat-cnt"></td><td class="stat-cnt"></td></tr>`;
+
+      // 3. Satır: On ikici
+      bodyHtml += `<tr class="stat-row"><td class="stat-lbl">🕛 On ikici</td>`;
+      for (let d = 0; d < 7; d++) {
+        const c = dayStats[d].cnt1215;
+        bodyHtml += c > 0
+          ? `<td class="stat-cell active-stat"><span class="stat-val-12">${c}</span></td>`
+          : `<td class="stat-cell">-</td>`;
+      }
+      bodyHtml += `<td class="stat-cnt"></td><td class="stat-cnt"></td></tr>`;
+
+      // 4. Satır: İkici
+      bodyHtml += `<tr class="stat-row"><td class="stat-lbl">🕑 İkici</td>`;
+      for (let d = 0; d < 7; d++) {
+        const c = dayStats[d].cnt1415;
+        bodyHtml += c > 0
+          ? `<td class="stat-cell active-stat"><span class="stat-val-14">${c}</span></td>`
+          : `<td class="stat-cell">-</td>`;
+      }
+      bodyHtml += `<td class="stat-cnt"></td><td class="stat-cnt"></td></tr>`;
+
+      let shipCnt = 0;
+      bodyHtml += `<tr class="m-row"><td class="m-lbl">🚚 Sevkiyat</td>`;
+      for (let d = 0; d < 7; d++) {
+        const on = !!state.shipDays[d];
+        if (on) shipCnt++;
+        bodyHtml += `<td class="chk-box ${on ? "on-ship" : ""}" onclick="toggleMeta('shipDays', ${d})">${on ? "✓" : ""}</td>`;
+      }
+      bodyHtml += `<td class="m-cnt">${shipCnt} Gün</td><td class="m-cnt">-</td></tr>`;
+
+      document.getElementById("gridBody").innerHTML = bodyHtml;
+      fitRowsToScreen();
+    }
+
+    function toggleMeta(key, d) {
+      const state = getState();
+      state[key][d] = !state[key][d];
+      saveStore();
+      render();
+    }
+
+    function nextWeek() {
+      const current = getState();
+      const nextStartDate = addDaysIso(current.startDate || BASE_START_DATE, 7);
+      const nextNum = (current.weekNumber || store.weeks.length) + 1;
+
+      const basePersonnel = current.rows
+        .filter((r) => !r.isExtra)
+        .map((r, i) => ({
+          id: "r_" + Date.now() + "_" + i,
+          name: r.name,
+          role: r.role,
+          target: r.target,
+          isExtra: false,
+          shifts: emptyShifts()
+        }));
+
+      const newWeekObj = {
+        id: "w_" + Date.now(),
+        weekNumber: nextNum,
+        weekLabel: `${nextNum}. HAFTA`,
+        title: current.title || "HAFTALIK ÇALIŞMA PROGRAMI",
+        manager: current.manager || "H. Gökmen",
+        startDate: nextStartDate,
+        shipDays: [false, false, false, false, false, false, false],
+        cleanDays: [false, false, false, false, false, false, false],
+        rows: basePersonnel
+      };
+
+      store.weeks.push(newWeekObj);
+      store.activeIndex = store.weeks.length - 1;
+      saveStore();
+      render();
+      triggerSwitchAnim();
+      toast(`${nextNum}. Hafta (${formatTrDate(nextStartDate)}) oluşturuldu`);
+    }
+
+    function openHistorySheet() {
+      const listEl = document.getElementById("historyList");
+      let html = "";
+      for (let i = store.weeks.length - 1; i >= 0; i--) {
+        const w = store.weeks[i];
+        const sIso = w.startDate || BASE_START_DATE;
+        const eIso = addDaysIso(sIso, 6);
+        const isCurrent = (i === store.activeIndex);
+
+        html += `<div class="hist-item ${isCurrent ? "is-active" : ""}">`;
+        html += `<div class="hist-info">`;
+        html += `<div class="hist-title">${esc((w.weekLabel || (i + 1) + ". HAFTA").toUpperCase())} ${isCurrent ? '<span class="hist-badge">AKTİF</span>' : ''}</div>`;
+        html += `<div class="hist-dates">${formatTrDate(sIso)} - ${formatTrDate(eIso)}</div>`;
+        html += `</div>`;
+        html += `<div class="hist-btns">`;
+        if (!isCurrent) {
+          html += `<button class="m-btn m-btn-primary" onclick="switchWeek(${i})">Aç & Düzenle</button>`;
+        } else {
+          html += `<button class="m-btn m-btn-soft" onclick="closeSheet('historySheet')">Görüntüleniyor</button>`;
+        }
+        if (store.weeks.length > 1) {
+          html += `<button class="m-btn m-btn-danger" style="padding:6px 8px;" onclick="requestDeleteWeek(${i})">Sil</button>`;
+        }
+        html += `</div></div>`;
+      }
+      listEl.innerHTML = html;
+      document.getElementById("historySheet").classList.add("open");
+    }
+
+    function switchWeek(idx) {
+      if (idx < 0 || idx >= store.weeks.length) return;
+      store.activeIndex = idx;
+      saveStore();
+      render();
+      triggerSwitchAnim();
+      closeSheet("historySheet");
+      const w = getState();
+      toast(`${w.weekLabel} açıldı (${formatTrDate(w.startDate)})`);
+    }
+
+    function requestDeleteWeek(idx) {
+      if (store.weeks.length <= 1 || idx < 0 || idx >= store.weeks.length) return;
+      pendingDeleteWeekIdx = idx;
+      const w = store.weeks[idx];
+      const sIso = w.startDate || BASE_START_DATE;
+      const eIso = addDaysIso(sIso, 6);
+      const label = esc((w.weekLabel || (idx + 1) + ". HAFTA").toUpperCase());
+      document.getElementById("deleteWeekConfirmText").innerHTML =
+        `<b>${label}</b> (${formatTrDate(sIso)} - ${formatTrDate(eIso)}) kaydını silmek istiyor musunuz?`;
+      document.getElementById("deleteWeekConfirmSheet").classList.add("open");
+    }
+
+    function cancelDeleteWeek() {
+      pendingDeleteWeekIdx = null;
+      closeSheet("deleteWeekConfirmSheet");
+    }
+
+    function executeDeleteWeek() {
+      const idx = pendingDeleteWeekIdx;
+      pendingDeleteWeekIdx = null;
+      closeSheet("deleteWeekConfirmSheet");
+      if (idx === null || idx === undefined || store.weeks.length <= 1 || idx < 0 || idx >= store.weeks.length) return;
+      store.weeks.splice(idx, 1);
+      if (store.activeIndex >= store.weeks.length) {
+        store.activeIndex = store.weeks.length - 1;
+      }
+      saveStore();
+      render();
+      openHistorySheet();
+      toast("Hafta kaydı silindi");
+    }
+
+    function confirmClearHours() {
+      document.getElementById("clearConfirmSheet").classList.add("open");
+    }
+
+    function executeClearHours() {
+      const state = getState();
+      state.rows.forEach((r) => {
+        r.shifts = emptyShifts();
+      });
+      state.shipDays = [false, false, false, false, false, false, false];
+      state.cleanDays = [false, false, false, false, false, false, false];
+      saveStore();
+      render();
+      closeSheet("clearConfirmSheet");
+      toast("Tüm çalışma saatleri temizlendi");
+    }
+
+    /* Vardiya Düzenleyici & Analog Saat */
+    function refreshTimeLabels() {
+      ["s1Start", "s1End", "s2Start", "s2End", "presetStart", "presetEnd"].forEach((k) => {
+        const el = document.getElementById("val_" + k);
+        if (el) el.textContent = minToStr(timeDraft[k]);
+      });
+      document.getElementById("splitFieldsWrap").style.display = splitEnabled ? "block" : "none";
+      document.getElementById("toggleSplitBtn").textContent = splitEnabled ? "✕ Kırığı Kaldır" : "+ Kırık Ekle";
+
+      const list = [`${minToStr(timeDraft.s1Start)}-${minToStr(timeDraft.s1End)}`];
+      if (splitEnabled) list.push(`${minToStr(timeDraft.s2Start)}-${minToStr(timeDraft.s2End)}`);
+      const res = calcDayFromShifts(list);
+      document.getElementById("livePreviewText").textContent = `Brüt ${fmt(res.gross)}s • Mola -${fmt(res.brk)}s • Net ${fmt(res.net)}s`;
+
+      const pPrev = document.getElementById("presetPreviewText");
+      if (pPrev) {
+        const pStr = `${minToStr(timeDraft.presetStart)}-${minToStr(timeDraft.presetEnd)}`;
+        const pRes = calcDayFromShifts([pStr]);
+        pPrev.textContent = `Brüt ${fmt(pRes.gross)}s • Mola -${fmt(pRes.brk)}s • Net ${fmt(pRes.net)}s`;
+      }
+    }
+
+    function toggleSplitSlot() {
+      splitEnabled = !splitEnabled;
+      refreshTimeLabels();
+    }
+
+
+    function movePerson(dir) {
+      if (editPersonIdx === null || editPersonIdx === undefined) return;
+      const state = getState();
+      const newIdx = editPersonIdx + dir;
+      if (newIdx < 0 || newIdx >= state.rows.length) {
+        toast(dir < 0 ? "Zaten en üstte" : "Zaten en altta");
+        return;
+      }
+      const moved = state.rows.splice(editPersonIdx, 1)[0];
+      state.rows.splice(newIdx, 0, moved);
+      editPersonIdx = newIdx;
+      saveStore();
+      render();
+      openPersonSheet(newIdx);
+      toast(`${moved.name} ${dir < 0 ? "yukarı" : "aşağı"} taşındı`);
+    }
+
+    function openShiftSheet(rIdx, dIdx) {
+      presetDelMode = { morning: false, afternoon: false };
+      renderReadyShiftChips();
+      const state = getState();
+      activeCell = { rIdx, dIdx };
+      const row = state.rows[rIdx];
+      const arr = (Array.isArray(row.shifts[dIdx]) ? row.shifts[dIdx] : [row.shifts[dIdx] || ""]).map((x) => String(x || "").trim()).filter(Boolean);
+
+      document.getElementById("shiftSheetTitle").textContent = `${row.name} (${row.role}) • ${DAYS[dIdx]}`;
+
+      timeDraft.s1Start = 8 * 60 + 45;
+      timeDraft.s1End = 16 * 60 + 45;
+      timeDraft.s2Start = 17 * 60 + 15;
+      timeDraft.s2End = 21 * 60 + 15;
+      splitEnabled = false;
+
+      if (arr.length > 0 && !/^b$/i.test(arr[0])) {
+        const p1 = arr[0].split("-");
+        const a1 = parseToMin(p1[0]), b1 = parseToMin(p1[1]);
+        if (a1 !== null) timeDraft.s1Start = a1;
+        if (b1 !== null) timeDraft.s1End = b1;
+      }
+
+      if (arr.length > 1) {
+        const p2 = arr[1].split("-");
+        const a2 = parseToMin(p2[0]), b2 = parseToMin(p2[1]);
+        if (a2 !== null && b2 !== null) {
+          timeDraft.s2Start = a2;
+          timeDraft.s2End = b2;
+          splitEnabled = true;
+        }
+      }
+
+      refreshTimeLabels();
+      document.getElementById("shiftSheet").classList.add("open");
+    }
+
+    function openAnalogClock(key, label) {
+      clockTargetKey = key;
+      const mins = ((timeDraft[key] % 1440) + 1440) % 1440;
+      tempHour = Math.floor(mins / 60);
+      tempMinute = mins % 60;
+      clockMode = "hour";
+
+      document.getElementById("clockSlotTitle").textContent = label + " • Analog Saat";
+      document.getElementById("analogClockModal").classList.add("open");
+      renderAnalogDial();
+    }
+
+    function closeAnalogClock() {
+      const el = document.getElementById("analogClockModal");
+      if (!el || !el.classList.contains("open") || el.classList.contains("closing")) return;
+      el.classList.remove("open");
+      el.classList.add("closing");
+      clearTimeout(el._closeTimer);
+      el._closeTimer = setTimeout(() => {
+        el.classList.remove("closing");
+      }, 180);
+    }
+
+    function switchClockMode(mode) {
+      clockMode = mode;
+      renderAnalogDial();
+    }
+
+    function confirmClockStep() {
+      if (clockMode === "hour") {
+        clockMode = "minute";
+        renderAnalogDial();
+      } else {
+        timeDraft[clockTargetKey] = tempHour * 60 + tempMinute;
+        refreshTimeLabels();
+        closeAnalogClock();
+        toast(`${minToStr(timeDraft[clockTargetKey])} seçildi`);
+      }
+    }
+
+    function renderAnalogDial() {
+      const hTab = document.getElementById("tabHour");
+      const mTab = document.getElementById("tabMinute");
+      const actBtn = document.getElementById("clockActionBtn");
+      const container = document.getElementById("dialNumbers");
+      const hand = document.getElementById("clockHand");
+
+      hTab.textContent = String(tempHour).padStart(2, "0");
+      mTab.textContent = String(tempMinute).padStart(2, "0");
+
+      hTab.classList.toggle("active", clockMode === "hour");
+      mTab.classList.toggle("active", clockMode === "minute");
+      actBtn.textContent = clockMode === "hour" ? "Dakikayı Seç →" : "Saati Onayla ✓";
+
+      container.innerHTML = "";
+      const cx = 118, cy = 118;
+
+      if (clockMode === "hour") {
+        const hours = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
+        hours.forEach((h, idx) => {
+          const isOuter = idx >= 12;
+          const slot = idx % 12;
+          const angleDeg = slot * 30;
+          const rad = ((angleDeg - 90) * Math.PI) / 180;
+          const radius = isOuter ? 94 : 62;
+          const x = cx + radius * Math.cos(rad);
+          const y = cy + radius * Math.sin(rad);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dial-num" + (tempHour === h ? " selected" : "");
+          btn.style.left = x + "px";
+          btn.style.top = y + "px";
+          btn.style.width = isOuter ? "30px" : "28px";
+          btn.style.height = isOuter ? "30px" : "28px";
+          btn.style.marginLeft = isOuter ? "-15px" : "-14px";
+          btn.style.marginTop = isOuter ? "-15px" : "-14px";
+          btn.style.fontSize = isOuter ? "10px" : "9.5px";
+          btn.textContent = String(h).padStart(2, "0");
+          btn.onclick = () => {
+            tempHour = h;
+            clockMode = "minute";
+            renderAnalogDial();
+          };
+          container.appendChild(btn);
+        });
+
+        const hSlot = tempHour % 12;
+        const hDeg = hSlot * 30;
+        const hLen = tempHour >= 12 ? 84 : 52;
+        hand.style.height = hLen + "px";
+        hand.style.transform = `rotate(${hDeg}deg)`;
+      } else {
+        for (let m = 0; m < 60; m += 5) {
+          const idx = m / 5;
+          const angleDeg = idx * 30;
+          const rad = ((angleDeg - 90) * Math.PI) / 180;
+          const radius = 88;
+          const x = cx + radius * Math.cos(rad);
+          const y = cy + radius * Math.sin(rad);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isSel = Math.round(tempMinute / 5) * 5 % 60 === m && tempMinute % 5 === 0;
+          btn.className = "dial-num" + (isSel ? " selected" : "");
+          btn.style.left = x + "px";
+          btn.style.top = y + "px";
+          btn.textContent = String(m).padStart(2, "0");
+          btn.onclick = () => {
+            tempMinute = m;
+            timeDraft[clockTargetKey] = tempHour * 60 + tempMinute;
+            refreshTimeLabels();
+            closeAnalogClock();
+            toast(`${minToStr(timeDraft[clockTargetKey])} seçildi`);
+          };
+          container.appendChild(btn);
+        }
+
+        const mDeg = tempMinute * 6;
+        hand.style.height = "78px";
+        hand.style.transform = `rotate(${mDeg}deg)`;
+      }
+    }
+
+    function quickSet(val) {
+      if (!activeCell) return;
+      const state = getState();
+      const { rIdx, dIdx } = activeCell;
+      state.rows[rIdx].shifts[dIdx] = val === "" ? [""] : [val];
+      saveStore();
+      render();
+      closeSheet("shiftSheet");
+      toast(val === "B" ? "İzin (B) verildi" : (val === "" ? "Boşaltıldı" : `${val} kaydedildi`));
+    }
+
+    function saveShiftSheet() {
+      if (!activeCell) return;
+      const state = getState();
+      const { rIdx, dIdx } = activeCell;
+      const s1 = `${minToStr(timeDraft.s1Start)}-${minToStr(timeDraft.s1End)}`;
+      const row = state.rows[rIdx];
+
+      if (splitEnabled) {
+        const s2 = `${minToStr(timeDraft.s2Start)}-${minToStr(timeDraft.s2End)}`;
+        row.shifts[dIdx] = [s1];
+
+        const pKey = (row.name || "").trim().toLowerCase();
+        let extraRow = state.rows.find((r, idx) => idx !== rIdx && r.isExtra && (r.name || "").trim().toLowerCase() === pKey);
+        if (!extraRow) {
+          extraRow = {
+            id: "p_ek_" + Date.now(),
+            name: row.name,
+            role: row.role || "PER.",
+            target: 0,
+            isExtra: true,
+            shifts: emptyShifts()
+          };
+          state.rows.push(extraRow);
+        }
+        extraRow.shifts[dIdx] = [s2];
+        saveStore();
+        render();
+        closeSheet("shiftSheet");
+        toast(`${row.name} için kırık vardiya alt satıra işlendi`);
+      } else {
+        row.shifts[dIdx] = [s1];
+        saveStore();
+        render();
+        closeSheet("shiftSheet");
+        toast("Kaydedildi");
+      }
+    }
+
+    function openBreakdown(rIdx) {
+      const info = calcPerson(rIdx);
+      document.getElementById("breakdownTitle").textContent = `${info.name} (${info.role}) • Mola Dökümü`;
+
+      let h = `<table class="b-table"><thead><tr><th>Gün</th><th>Brüt</th><th>Mola</th><th>Net</th></tr></thead><tbody>`;
+      info.days.forEach((d) => {
+        const prevTag = d.isPrevMonth ? ` <span style="font-size:8.5px;color:#b45309;font-weight:800;">(Eski Ay)</span>` : "";
+        if (d.gross === 0) {
+          h += `<tr><td>${d.dayName}${prevTag}</td><td>${d.isOff ? "İzin (B)" : "-"}</td><td>-</td><td>0s</td></tr>`;
+        } else {
+          h += `<tr><td>${d.dayName}${prevTag}</td><td>${fmt(d.gross)}s</td><td>-${fmt(d.brk)}s</td><td style="color:${d.isPrevMonth ? "#64748b" : "#047857"};font-weight:900;">${fmt(d.net)}s</td></tr>`;
+        }
+      });
+      h += `</tbody></table>`;
+      h += `<div style="margin-top:8px;font-size:11.5px;line-height:1.55;background:#f1f5f9;padding:9px 11px;border-radius:11px;border:1px solid #cbd5e1;">`;
+      h += `Brüt Toplam: <b>${fmt(info.totalGross)}s</b> • Düşülen Mola: <b>-${fmt(info.totalBreak)}s</b><br/>`;
+      h += `Net Çalışma: <b style="color:#047857;">${fmt(info.totalNet)}s</b> / Hedef: <b>${info.target}s</b>`;
+      const wSign = info.weekDelta > 0 ? "+" : "";
+      const pSign = info.prevMonthBalance > 0 ? "+" : "";
+      const hpSign = info.hpDiff > 0 ? "+" : "";
+      h += `<br/><span style="color:#1e3a8a;"><b>${formatMonthTitle(info.primaryMonthKey)} Hedefi (${info.currentMonthDays} gün):</b> ${fmt(info.currentMonthNet)}s / ${fmt(info.adjustedTarget)}s → Hafta Farkı: <b>${wSign}${fmt(info.weekDelta)}</b></span>`;
+      if (Math.abs(info.prevMonthBalance) > 0.05) {
+        h += `<br/><span style="color:#4338ca;">Önceki Haftalardan Devreden: <b>${pSign}${fmt(info.prevMonthBalance)}</b> → Güncel KALAN +-: <b>${hpSign}${fmt(info.hpDiff)}</b></span>`;
+      } else {
+        h += `<br/><span style="color:#1e3a8a;"><b>KALAN +-:</b> <b>${hpSign}${fmt(info.hpDiff)}</b></span>`;
+      }
+      h += `</div>`;
+
+      document.getElementById("breakdownBody").innerHTML = h;
+      document.getElementById("breakdownSheet").classList.add("open");
+    }
+
+    function setRoleText(r) {
+      document.getElementById("pRoleInput").value = r;
+    }
+
+    function openPersonSheet(rIdx) {
+      const state = getState();
+      editPersonIdx = rIdx;
+      const row = state.rows[rIdx];
+      document.getElementById("personSheetTitle").textContent = "Personel Düzenle";
+      document.getElementById("pNameInput").value = row.name || "";
+      document.getElementById("pRoleInput").value = row.role || "PER.";
+      document.getElementById("pTargetInput").value = row.target || 45;
+            document.getElementById("personOrderWrap").style.display = "block";
+      document.getElementById("personSheetFoot").innerHTML = `
+        <button class="m-btn m-btn-danger" onclick="delPerson(${rIdx})">Sil</button>
+        <button class="m-btn m-btn-soft" onclick="closeSheet('personSheet')">İptal</button>
+        <button class="m-btn m-btn-primary" onclick="savePerson()">Kaydet</button>
+      `;
+      document.getElementById("personSheet").classList.add("open");
+    }
+
+    function openAddPersonSheet() {
+      editPersonIdx = null;
+      document.getElementById("personSheetTitle").textContent = "Yeni Personel / Artık Gün Satırı";
+      document.getElementById("pNameInput").value = "";
+      document.getElementById("pRoleInput").value = "PER.";
+      document.getElementById("pTargetInput").value = 45;
+            document.getElementById("personOrderWrap").style.display = "none";
+      document.getElementById("personSheetFoot").innerHTML = `
+        <button class="m-btn m-btn-soft" onclick="closeSheet('personSheet')">İptal</button>
+        <button class="m-btn m-btn-primary" onclick="savePerson()">Ekle</button>
+      `;
+      document.getElementById("personSheet").classList.add("open");
+    }
+
+    function savePerson() {
+      const state = getState();
+      const name = document.getElementById("pNameInput").value.trim();
+      const role = document.getElementById("pRoleInput").value.trim() || "PER.";
+      const isExtra = editPersonIdx !== null ? !!state.rows[editPersonIdx].isExtra : false;
+      const target = isExtra ? 0 : (parseFloat(document.getElementById("pTargetInput").value) || 45);
+      if (!name) { toast("Ad soyad girin"); return; }
+
+      if (editPersonIdx === null) {
+        state.rows.push({
+          id: "p_" + Date.now(),
+          name,
+          role,
+          target,
+          isExtra,
+          shifts: emptyShifts()
+        });
+        toast(isExtra ? "Artık gün (EK) satırı eklendi" : "Personel eklendi");
+      } else {
+        state.rows[editPersonIdx].name = name;
+        state.rows[editPersonIdx].role = role;
+        state.rows[editPersonIdx].target = target;
+        state.rows[editPersonIdx].isExtra = isExtra;
+        toast("Güncellendi");
+      }
+      saveStore();
+      render();
+      closeSheet("personSheet");
+    }
+
+    function delPerson(idx) {
+      const state = getState();
+      state.rows.splice(idx, 1);
+      saveStore();
+      render();
+      closeSheet("personSheet");
+      toast("Silindi");
+    }
+
+    function openMetaSheet() {
+      const state = getState();
+      document.getElementById("mWeekInput").value = state.weekLabel || "";
+      document.getElementById("mTitleInput").value = (state.title || "HAFTALIK ÇALIŞMA PROGRAMI").toUpperCase();
+      document.getElementById("mManagerInput").value = state.manager || "";
+      document.getElementById("mStartDateInput").value = state.startDate || BASE_START_DATE;
+      document.getElementById("metaSheet").classList.add("open");
+    }
+
+    function saveMetaSheet() {
+      const state = getState();
+      state.weekLabel = (document.getElementById("mWeekInput").value.trim() || "1. HAFTA").toUpperCase();
+      state.title = (document.getElementById("mTitleInput").value.trim() || "HAFTALIK ÇALIŞMA PROGRAMI").toUpperCase();
+      state.manager = document.getElementById("mManagerInput").value.trim() || "H. Gökmen";
+      const sd = document.getElementById("mStartDateInput").value;
+      if (sd) state.startDate = sd;
+      saveStore();
+      render();
+      closeSheet("metaSheet");
+      toast("Kaydedildi");
+    }
+
+    function triggerSwitchAnim() {
+      const card = document.querySelector(".board-card");
+      if (!card) return;
+      card.classList.remove("is-switching");
+      void card.offsetWidth;
+      card.classList.add("is-switching");
+      clearTimeout(triggerSwitchAnim._t);
+      triggerSwitchAnim._t = setTimeout(() => {
+        card.classList.remove("is-switching");
+      }, 260);
+    }
+
+    function closeSheet(id) {
+      const el = document.getElementById(id);
+      if (!el || !el.classList.contains("open") || el.classList.contains("closing")) return;
+      el.classList.remove("open");
+      el.classList.add("closing");
+      clearTimeout(el._closeTimer);
+      el._closeTimer = setTimeout(() => {
+        el.classList.remove("closing");
+      }, 185);
+    }
+
+    document.querySelectorAll(".sheet-backdrop").forEach((b) => {
+      b.addEventListener("click", (e) => { if (e.target === b) b.classList.remove("open"); });
+    });
+
+    document.getElementById("analogClockModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeAnalogClock();
+    });
+
+    /* Parmağı sağa veya sola kaydırarak haftalar arası geçiş */
+    (function setupWeekSwipe() {
+      const board = document.querySelector(".board-card");
+      if (!board) return;
+      let startX = 0, startY = 0, tracking = false;
+
+      board.addEventListener("touchstart", (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      board.addEventListener("touchend", (e) => {
+        if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+
+        if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+
+        if (dx > 0) {
+          // Sağa kaydırma -> Önceki hafta
+          if (store.activeIndex > 0) {
+            switchWeek(store.activeIndex - 1);
+          } else {
+            toast("İlk haftadasınız");
+          }
+        } else {
+          // Sola kaydırma -> Sonraki hafta
+          if (store.activeIndex < store.weeks.length - 1) {
+            switchWeek(store.activeIndex + 1);
+          } else {
+            toast("Son haftadasınız");
+          }
+        }
+      }, { passive: true });
+    })();
+
+    try {
+      render();
+    } catch (err) {
+      localStorage.removeItem(STORAGE_KEY);
+      store = { activeIndex: 0, weeks: [createInitialWeek()] };
+      render();
+    }
+  </script>
+</body>
+</html>
